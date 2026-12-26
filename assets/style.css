@@ -60,6 +60,8 @@ footer{text-align:center;padding:50px 5vw;background:#05051a;border-top:1px soli
 .totalBox{background:#17174a;border-radius:16px;padding:16px;margin:18px 0}.totalBox div{display:flex;justify-content:space-between;margin:6px 0}.grand{font-size:20px;font-weight:800;color:#f3d98b;border-top:1px solid #d4af3755;padding-top:10px}
 .cartItem{display:flex;gap:14px;background:#17174a;border-radius:16px;padding:12px;margin:12px 0}.cartItem img{width:74px;height:90px;object-fit:cover;border-radius:12px}
 .field{margin:12px 0}.field label{display:block;margin-bottom:6px;font-weight:700;color:#f3d98b}
+
+[hidden]{display:none!important}
 .panel{background:#101038;border:1px solid #d4af3744;border-radius:24px;padding:26px}.narrowBox{max-width:520px;margin:auto}
 .adminTabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
 table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid #ffffff22;text-align:left;vertical-align:top}
