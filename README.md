@@ -45,3 +45,10 @@ Site ab single-page nahi, multiple pages hain:
 - Overlap fix: category/subcategory text is now in a solid panel BELOW the image with subcategory pills — no text over images. Product price row wraps cleanly.
 - Same catalog: 72 products, 6 categories x 2 subcategories x 6, min 3 photos, market price, delivery Rs 250 separate. Admin/rights unchanged. Cache-bust ?v=20261226-redesign.
 - Screenshot-verified locally (desktop hero/home, mobile home/shop, product page) + DOM counts: shop 72 cards, collections 18 cards, category 12, subcategory 6, admin Create Super Admin.
+
+## Responsive + cards + number — 2026-12-26
+- Fully responsive mobile/tablet/desktop: hamburger menu (<=900px), fluid grids, aspect-ratio product/collection cards, swipe filter-chip rows on mobile, 2-column product cards on phones, tablet hero 3D cards row, sticky WhatsApp buy bar on mobile product pages, no horizontal overlap (screenshot-verified 320/360/390/768/1024/1440).
+- Cards added on Home: Shop by Subcategory (12 subcategory cards) + Best Seller Cards (8 product cards), Featured (12) and Collections (6) pehle se thay.
+- WhatsApp/order number: +92 340 1609544 — footer har page par, Contact page par bara number card, tamam WhatsApp order buttons isi number par jate hain (purana saved number auto-migrate ho jata hai).
+- Admin link nav/footer se remove kar diya hai. Admin sirf direct link se khulega: https://sqaagency.github.io/sa-studio/admin.html
+- Cache-bust ?v=20261226-responsive.

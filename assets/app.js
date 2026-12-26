@@ -1,4 +1,4 @@
-const WA_DEFAULT='923048107172';
+const WA_DEFAULT='923401609544';
 const suitDesc='Winter Collection 2K26 — URGE Airjet Dhanak 3PC Embroidered. Heavy embroidered front & sleeves, dyed/embroidered premium trouser, heavy embroidery / digital printed pashmina shawl. Colour & stuff guaranteed.';
 function suit(n,name,colors){return{id:'suit-'+n,name:'URGE Airjet Dhanak 3PC — '+name,category:'Winter Suits',subcategory:n<=6?'Embroidered 3PC Suits':'Pashmina Shawl Suits',price:4999,compare:6500,cost:2900,delivery:250,stock:20,badge:'Winter 2K26',desc:suitDesc,colors,sizes:['Unstitched'],images:[1,2,3].map(i=>`images/products/suit-${String(n).padStart(2,'0')}-${i}.jpg`),active:true}}
 /* Har category: 2 subcategories, har subcategory minimum 6 products, har product minimum 3 photos.
@@ -35,6 +35,7 @@ const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let products=load('sa_products',null);
 if(!products||load('sa_catalog_version',0)!==CATALOG_VERSION||products.some(p=>!p.subcategory)){products=structuredClone(DEFAULT_PRODUCTS);save('sa_products',products);save('sa_catalog_version',CATALOG_VERSION)}
 let settings={...DEFAULT_SETTINGS,...load('sa_settings',{})};
+if(!settings.whatsapp||settings.whatsapp==='923048107172'){settings.whatsapp=WA_DEFAULT;save('sa_settings',settings)}
 let cart=load('sa_cart',[]);let orders=load('sa_orders',[]);
 let admins=load('sa_admins',[]);let session=load('sa_session',null);
 let activeCat='All',activeSub='All',current=null,selColor='',selSize='',qty=1,adminTab='products';
@@ -58,6 +59,8 @@ function renderAll(){
  ['collections','how','faq'].forEach(k=>{if($(k))$(k).style.display=settings.sections[k]?'':'none'});
  if($('collectionGrid'))$('collectionGrid').innerHTML=categoryCardsHTML(categories().slice(1));
  if($('subCollectionGrid')&&document.body.dataset.page==='collections')$('subCollectionGrid').innerHTML=subcategoryCardsHTML(allSubPairs());
+ if($('subHomeGrid'))$('subHomeGrid').innerHTML=subcategoryCardsHTML(allSubPairs());
+ if($('bestGrid'))$('bestGrid').innerHTML=products.filter(p=>p.active&&p.badge).slice(0,8).map(cardHTML).join('');
  if($('chips'))$('chips').innerHTML=categories().map(c=>`<button class="chip ${c===activeCat?'active':''}" data-cat="${esc(c)}" onclick="setCat(this.dataset.cat)">${esc(c)}</button>`).join('');
  if($('subChips'))$('subChips').innerHTML=subcategories(activeCat).map(c=>`<button class="chip sub ${c===activeSub?'active':''}" data-sub="${esc(c)}" onclick="setSub(this.dataset.sub)">${esc(c)}${c==='All'?'':' ('+products.filter(x=>x.active&&x.subcategory===c&&(activeCat==='All'||x.category===activeCat)).length+')'}</button>`).join('');
  const page=document.body.dataset.page||'home';
@@ -147,7 +150,7 @@ function openProduct(id){location.href='product.html?id='+encodeURIComponent(id)
 function setImg(el,src){document.getElementById('mainImg').src=src;document.querySelectorAll('.thumbs img').forEach(i=>i.classList.remove('active'));el.classList.add('active')}
 function selOpt(type,val,el){if(type==='color')selColor=val;else selSize=val;el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('active'));el.classList.add('active')}
 function chgQty(d){qty=Math.max(1,qty+d);document.getElementById('qtyVal').textContent=qty;updatePTotal()}
-function updatePTotal(){const p=current,d=p.delivery??settings.delivery;document.getElementById('pTotal').innerHTML=`<div><span>Product × ${qty}</span><b>${rs(p.price*qty)}</b></div><div><span>Delivery charges</span><b>${rs(d)}</b></div><div class="grand"><span>Total</span><span>${rs(p.price*qty+d)}</span></div>`}
+function updatePTotal(){const p=current,d=p.delivery??settings.delivery;const sb=$('sbPrice');if(sb){sb.textContent=rs(p.price*qty+d)+' total';$('sbDel').textContent=rs(p.price)+' + '+rs(d)+' delivery'}document.getElementById('pTotal').innerHTML=`<div><span>Product × ${qty}</span><b>${rs(p.price*qty)}</b></div><div><span>Delivery charges</span><b>${rs(d)}</b></div><div class="grand"><span>Total</span><span>${rs(p.price*qty+d)}</span></div>`}
 function closeModal(){const m=document.getElementById('productModal');if(m)m.hidden=true}
 function quickAdd(id){const p=products.find(x=>x.id===id);pushCart(p,p.colors?.[0]||'',p.sizes?.[0]||'',1)}
 function addCurrent(){pushCart(current,selColor,selSize,qty)}
@@ -314,7 +317,7 @@ function exportData(){
 function importData(){try{const d=JSON.parse(document.getElementById('importBox').value);products=d.products||products;settings=d.settings||settings;orders=d.orders||orders;admins=d.admins||admins;persist();renderAll();renderAdmin();toast('Imported')}catch{toast('Invalid JSON')}}
 function resetCatalog(){if(confirm('Reset products?')){products=structuredClone(DEFAULT_PRODUCTS);save('sa_catalog_version',CATALOG_VERSION);persist();renderAll();renderAdmin()}}
 /* effects — 3D tilt + glare, banner carousel, sparkles, parallax */
-function initTilt(){document.querySelectorAll('.tilt').forEach(el=>{
+function initTilt(){if(!matchMedia('(pointer:fine)').matches)return;document.querySelectorAll('.tilt').forEach(el=>{
  el.onmousemove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
   el.style.transform=`perspective(950px) rotateY(${(x-.5)*11}deg) rotateX(${(.5-y)*11}deg) translateY(-6px)`;
   el.style.setProperty('--gx',(x*100)+'%');el.style.setProperty('--gy',(y*100)+'%')};
@@ -377,7 +380,24 @@ function initWaFloat(){
  b.innerHTML='✆';b.onclick=()=>window.open(waLink('Assalam o Alaikum! Mujhe S&A Studio se order karna hai.'),'_blank');
  document.body.appendChild(b);
 }
+function initNav(){
+ const header=document.querySelector('header'),nav=document.querySelector('header nav');if(!header||!nav||document.querySelector('.menuBtn'))return;
+ const b=document.createElement('button');b.className='menuBtn';b.setAttribute('aria-label','Menu');b.setAttribute('aria-expanded','false');b.innerHTML='<span></span><span></span><span></span>';
+ b.onclick=()=>{const open=header.classList.toggle('navOpen');b.setAttribute('aria-expanded',open)};
+ nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>header.classList.remove('navOpen')));
+ document.addEventListener('click',e=>{if(!header.contains(e.target))header.classList.remove('navOpen')});
+ header.insertBefore(b,nav);
+}
+function initStickyBuy(){
+ if(document.body.dataset.page!=='product'||document.querySelector('.stickyBuy'))return;
+ const bar=document.createElement('div');bar.className='stickyBuy';bar.id='stickyBuy';
+ bar.innerHTML='<div><b id="sbPrice"></b><small id="sbDel"></small></div><button onclick="waOrderCurrent()">Order on WhatsApp</button>';
+ document.body.appendChild(bar);
+ if(current)updatePTotal();
+}
 route();
 renderAll();
 initBanner();
 initWaFloat();
+initNav();
+initStickyBuy();
