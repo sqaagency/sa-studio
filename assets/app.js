@@ -53,7 +53,7 @@ function renderAll(){
  const cats=categories().slice(1);
  document.getElementById('collectionGrid').innerHTML=cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);const subs=subcategories(c).slice(1);return`<div class="colCard" onclick="setCat('${esc(c)}')"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${subs.join(' · ')}</small><br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></div>`}).join('');
  document.getElementById('chips').innerHTML=categories().map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${esc(c)}')">${esc(c)}</button>`).join('');
- const subEl=document.getElementById('subChips');if(subEl)subEl.innerHTML=subcategories(activeCat).map(c=>`<button class="chip sub ${c===activeSub?'active':''}" onclick="setSub('${esc(c)}')">${esc(c)}${c==='All'?'':' ('+products.filter(x=>x.active&&x.subcategory===c&&(activeCat==='All'||x.category===activeCat)).length+')'}</button>`).join('');
+ const subEl=document.getElementById('subChips');if(subEl)subEl.innerHTML=subcategories(activeCat).map(c=>`<button class="chip sub ${c===activeSub?'active':''}" data-sub="${esc(c)}" onclick="setSub(this.dataset.sub)">${esc(c)}${c==='All'?'':' ('+products.filter(x=>x.active&&x.subcategory===c&&(activeCat==='All'||x.category===activeCat)).length+')'}</button>`).join('');
  renderProducts();updateCartCount();initReveal();route();
 }
 function setCat(c){activeCat=c;activeSub='All';renderAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
