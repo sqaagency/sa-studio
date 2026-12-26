@@ -9,31 +9,71 @@
 <meta property="og:description" content="S&A Studio Creative Collective — 72 products in 6 categories and 12 subcategories. Market prices, delivery charges shown separately, delivered across Pakistan.">
 <meta property="og:image" content="images/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&amp;family=Inter:wght@400;600;800&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261226-multipage">
+<link rel="stylesheet" href="assets/style.css?v=20261226-redesign">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"S&A Studio Creative Collective","areaServed":"PK","currenciesAccepted":"PKR"}</script>
 </head><body data-page="home">
 <div class="announce" id="announce">Winter Collection 2K26 live — delivery charges shown separately at checkout</div>
 <header>
- <a class="brand" href="index.html"><img src="images/logo.png" alt="S&A Studio logo"><span>S&A STUDIO<small>CREATIVE COLLECTIVE</small></span></a>
+ <a class="brand" href="index.html"><span class="logoWrap"><img src="images/logo.png" alt="S&A Studio logo"></span><span>S&A STUDIO<small>CREATIVE COLLECTIVE</small></span></a>
  <nav><a href="index.html" class=active>Home</a><a href="shop.html">Shop</a><a href="collections.html">Collections</a><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="admin.html">Admin</a></nav>
  <button class="cartBtn" onclick="openCart()">Cart <b id="cartCount">0</b></button>
 </header>
 
 <main>
-<section class="hero">
- <div class="orb o1"></div><div class="orb o2"></div>
- <div class="heroText reveal">
-  <p class="eyebrow">WINTER COLLECTION 2K26</p>
-  <h1>Wear the<br><em>Art.</em></h1>
-  <p>Embroidered Airjet Dhanak 3-piece suits, perfumes, watches &amp; beauty — selected at wholesale, delivered to your door across Pakistan.</p>
-  <div class="heroCtas"><a class="btn gold" href="shop.html">Shop Now</a><a class="btn ghost" href="collections.html">Explore Collections</a></div>
-  <div class="stats"><div><b id="statProducts">72</b><span>Products</span></div><div><b>12</b><span>Subcategories</span></div><div><b>3+</b><span>Photos each</span></div><div><b>PK</b><span>Nationwide delivery</span></div></div>
+<section class="hero" id="heroBanner">
+ <div class="slides" id="slides">
+  <div class="slide on"><img class="bg" src="images/products/suit-01-1.jpg" alt="Embroidered winter suit"><div class="shade"></div></div>
+  <div class="slide"><img class="bg" loading="lazy" src="images/products/perfume-women-1-1.jpg" alt="Women perfume"><div class="shade"></div></div>
+  <div class="slide"><img class="bg" loading="lazy" src="images/products/watch-men-1-1.jpg" alt="Men watch"><div class="shade"></div></div>
+  <div class="slide"><img class="bg" loading="lazy" src="images/products/jewellery-necklace-1-1.jpg" alt="Jewellery set"><div class="shade"></div></div>
  </div>
- <div class="heroCard reveal" id="heroCard"><img src="images/products/suit-01-1.jpg" alt="Embroidered winter suit"><div class="heroPrice">URGE Airjet Dhanak 3PC<b>Rs 4,999</b><small>+ delivery charges</small></div></div>
+ <div class="sparkles" id="sparkles"></div>
+ <div class="heroInner">
+  <div class="heroText">
+   <p class="eyebrow" id="slideEyebrow">Winter Collection 2K26</p>
+   <h1 id="slideTitle">Wear the<br><em>Art.</em></h1>
+   <p class="lead" id="slideText">Embroidered Airjet Dhanak 3-piece suits, perfumes, watches &amp; beauty — selected at wholesale, delivered to your door across Pakistan.</p>
+   <div><span class="slideTag" id="slideTag">URGE Airjet Dhanak 3PC <b>Rs 4,999</b> <small>+ delivery charges</small></span></div>
+   <div class="heroCtas"><a class="btn gold" id="slideCta" href="category.html?cat=winter-suits">Shop Winter Suits</a><a class="btn ghost" href="collections.html">Explore Collections</a></div>
+   <div class="stats">
+    <div><b id="statProducts">72</b><span>Products</span></div>
+    <div><b>12</b><span>Subcategories</span></div>
+    <div><b>3+</b><span>Photos each</span></div>
+    <div><b>PK</b><span>Nationwide delivery</span></div>
+   </div>
+  </div>
+  <div class="floatCards" id="floatCards">
+   <a class="floatCard fc1" href="product.html?id=perfume-women-1"><img src="images/products/perfume-women-1-1.jpg" alt="Floral Bloom perfume"><div class="fcBody"><b>Floral Bloom 50ml</b><small>Rs 3,299 + delivery</small></div></a>
+   <a class="floatCard fc2" href="product.html?id=watch-men-1"><img src="images/products/watch-men-1-1.jpg" alt="Heritage watch"><div class="fcBody"><b>Heritage Watch</b><small>Rs 2,999 + delivery</small></div></a>
+   <a class="floatCard fc3" href="product.html?id=jewellery-necklace-1"><img src="images/products/jewellery-necklace-1-1.jpg" alt="Necklace set"><div class="fcBody"><b>Necklace Set</b><small>Rs 2,999 + delivery</small></div></a>
+  </div>
+ </div>
+ <div class="bannerNav">
+  <div class="bannerDots" id="bannerDots"></div>
+  <div class="bannerArrows"><button onclick="bannerMove(-1)" aria-label="Previous banner">‹</button><button onclick="bannerMove(1)" aria-label="Next banner">›</button></div>
+ </div>
+ <div class="bannerProgress" id="bannerProgress"></div>
 </section>
 <div class="marquee"><div>EMBROIDERED SUITS ✦ PERFUMES ✦ WATCHES ✦ COSMETICS ✦ JEWELLERY ✦ DELIVERY ACROSS PAKISTAN ✦&nbsp;</div><div>EMBROIDERED SUITS ✦ PERFUMES ✦ WATCHES ✦ COSMETICS ✦ JEWELLERY ✦ DELIVERY ACROSS PAKISTAN ✦&nbsp;</div></div>
+<section class="section" style="padding-bottom:20px">
+ <div class="secHead reveal"><p class="eyebrow center">THIS SEASON</p><h2>Signature Banners</h2><div class="rule"></div></div>
+ <div class="promoGrid">
+  <a class="promo reveal" href="subcategory.html?cat=winter-suits&sub=embroidered-3pc-suits">
+   <div class="pImg"><img loading="lazy" src="images/products/suit-02-1.jpg" alt="Embroidered 3PC suits"></div>
+   <div class="pBody"><small>Winter 2K26</small><h3>Embroidered 3PC Suits</h3><p>Heavy embroidered front &amp; sleeves with pashmina shawl. Colour &amp; stuff guaranteed.</p><b>Rs 4,999 + delivery →</b></div>
+  </a>
+  <a class="promo reveal" href="category.html?cat=perfumes">
+   <div class="pImg"><img loading="lazy" src="images/products/perfume-women-1-1.jpg" alt="Perfumes"></div>
+   <div class="pBody"><small>Fragrance</small><h3>Perfumes for Him &amp; Her</h3><p>Long-lasting 50ml fragrances — woody, musk, floral and rose notes.</p><b>From Rs 3,299 + delivery →</b></div>
+  </a>
+  <a class="promo reveal" href="category.html?cat=jewellery">
+   <div class="pImg"><img loading="lazy" src="images/products/jewellery-necklace-1-1.jpg" alt="Jewellery"></div>
+   <div class="pBody"><small>Festive Edit</small><h3>Jewellery &amp; Bangles</h3><p>Gold-plated necklace sets, rings and bangles for weddings and festive days.</p><b>From Rs 2,499 + delivery →</b></div>
+  </a>
+ </div>
+</section>
 <section id="collections" class="section">
- <p class="eyebrow center">COLLECTIONS</p><h2>Shop by Collection</h2>
+ <div class="secHead reveal"><p class="eyebrow center">COLLECTIONS</p><h2>Shop by Collection</h2><div class="rule"></div></div>
  <div class="collections" id="collectionGrid"></div>
  <p class="note" style="margin-top:24px"><a class="btn ghost" href="collections.html">All Collections &amp; Subcategories</a></p>
 </section>
@@ -42,6 +82,25 @@
  <p class="note">Har category se selected designs. Market price shown, <b>delivery charges separate</b>.</p>
  <div class="grid" id="featuredGrid"></div>
  <p class="note" style="margin-top:28px"><a class="btn gold" href="shop.html">View All 72 Products</a></p>
+</section>
+<section class="section" style="padding-top:10px">
+ <div class="bigBanner reveal">
+  <div class="bbText">
+   <p class="eyebrow">S&amp;A STUDIO · CREATIVE COLLECTIVE</p>
+   <h2>Wholesale-selected,<br><em style="background:linear-gradient(92deg,#f3d98b,#f0a6d8,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent">market-priced.</em></h2>
+   <p>Har product minimum 3 photos ke sath, market price clear, delivery charges hamesha alag — total order se pehle WhatsApp par confirm. Koi hidden charges nahi.</p>
+   <div class="heroCtas"><a class="btn gold" href="shop.html">Shop All 72 Products</a><a class="btn ghost" href="about.html">Our Story</a></div>
+  </div>
+  <div class="bbImg"><img loading="lazy" src="images/products/suit-03-1.jpg" alt="Winter suit design"></div>
+ </div>
+</section>
+<section class="section" style="padding-top:10px">
+ <div class="trustRow">
+  <div class="trust reveal"><div class="tIcon">✦</div><h3>3+ Photos Each</h3><p>Har product ki minimum 3 real photos — jo dikhta hai, wahi milta hai.</p></div>
+  <div class="trust reveal"><div class="tIcon">◈</div><h3>Clear Pricing</h3><p>Market price aur delivery charges alag alag, total pehle confirm.</p></div>
+  <div class="trust reveal"><div class="tIcon">⬢</div><h3>WhatsApp Ordering</h3><p>Order, stock aur payment — sab WhatsApp par confirm karke dispatch.</p></div>
+  <div class="trust reveal"><div class="tIcon">✧</div><h3>Pakistan-wide</h3><p>Parcel seedha aapke address par, mulk bhar mein delivery.</p></div>
+ </div>
 </section>
 <section id="how" class="section">
  <p class="eyebrow center">SIMPLE ORDERING</p><h2>How to Order</h2>
@@ -68,5 +127,5 @@
 </footer>
 <div class="drawer" id="cartDrawer" hidden><div class="drawerCard" id="cartCard"></div></div>
 <div class="toast" id="toast"></div>
-<script src="assets/app.js?v=20261226-multipage"></script>
+<script src="assets/app.js?v=20261226-redesign"></script>
 </body></html>

@@ -49,8 +49,8 @@ function toast(m){const t=document.getElementById('toast');t.textContent=m;t.cla
 function persist(){save('sa_products',products);save('sa_settings',settings);save('sa_cart',cart);save('sa_orders',orders);save('sa_admins',admins)}
 function categories(){return['All',...new Set(products.filter(p=>p.active).map(p=>p.category))]}
 function subcategories(cat){return['All',...new Set(products.filter(p=>p.active&&(cat==='All'||p.category===cat)).map(p=>p.subcategory).filter(Boolean))]}
-function categoryCardsHTML(cats){return cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);const subs=subcategories(c).slice(1);return`<a class="colCard" href="${catUrl(c)}"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${subs.join(' · ')}</small><br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></a>`}).join('')}
-function subcategoryCardsHTML(list){return list.map(([c,s])=>{const p=products.find(x=>x.active&&x.category===c&&x.subcategory===s);if(!p)return'';return`<a class="colCard subCard" href="${subUrl(c,s)}"><img src="${p.images[0]}" alt="${esc(s)}"><span>${esc(s)}<br><small>${esc(c)} · ${products.filter(x=>x.active&&x.category===c&&x.subcategory===s).length} products</small></span></a>`}).join('')}
+function categoryCardsHTML(cats){return cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);const subs=subcategories(c).slice(1);const n=products.filter(x=>x.active&&x.category===c).length;return`<a class="colCard tilt" href="${catUrl(c)}"><div class="colImg"><img loading="lazy" src="${p.images[0]}" alt="${esc(c)}"><span class="countChip">${n} products</span></div><div class="colBody"><h3>${esc(c)}</h3><div class="subPills">${subs.map(s=>`<span>${esc(s)}</span>`).join('')}</div><span class="colGo">Shop ${esc(c)} →</span></div></a>`}).join('')}
+function subcategoryCardsHTML(list){return list.map(([c,s])=>{const p=products.find(x=>x.active&&x.category===c&&x.subcategory===s);if(!p)return'';const n=products.filter(x=>x.active&&x.category===c&&x.subcategory===s).length;return`<a class="colCard subCard tilt" href="${subUrl(c,s)}"><div class="colImg"><img loading="lazy" src="${p.images[0]}" alt="${esc(s)}"><span class="countChip">${n} products</span></div><div class="colBody"><span class="colCat">${esc(c)}</span><h3>${esc(s)}</h3><span class="colGo">Shop now →</span></div></a>`}).join('')}
 function allSubPairs(){const seen=new Set(),out=[];products.filter(p=>p.active).forEach(p=>{const k=p.category+'|'+p.subcategory;if(!seen.has(k)){seen.add(k);out.push([p.category,p.subcategory])}});return out}
 function renderAll(){
  if($('announce'))$('announce').textContent=settings.announcement;
@@ -67,15 +67,15 @@ function renderAll(){
  else if(page==='subcategory')setupSubcategoryPage();
  else if(page==='product')renderProductPage();
  else if(page==='admin')renderAdmin();
- updateCartCount();initReveal();
+ updateCartCount();initReveal();initTilt();
 }
 function setCat(c){activeCat=c;activeSub='All';renderAll()}
 function setSub(c){activeSub=c;renderAll()}
 function cardHTML(p){return`
- <article class="card tilt" onclick="location.href='${productUrl(p)}'">
+ <article class="card tilt" onclick="location.href='${productUrl(p)}'"><div class="glare"></div>
   <div class="imgWrap"><img loading="lazy" src="${p.images[0]}" alt="${esc(p.name)}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="photos">${p.images.length} photos</span></div>
   <div class="cardBody"><small><a href="${catUrl(p.category)}" onclick="event.stopPropagation()">${esc(p.category)}</a> › <a href="${subUrl(p.category,p.subcategory)}" onclick="event.stopPropagation()">${esc(p.subcategory||'')}</a></small><h3>${esc(p.name)}</h3>
-  <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
+  <div class="priceRow"><span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}</div>
   <div class="delivery">+ ${rs(p.delivery??settings.delivery)} delivery charges</div>
   <button class="addBtn" onclick="event.stopPropagation();quickAdd('${p.id}')">Add to Cart</button></div>
  </article>`}
@@ -313,8 +313,71 @@ function exportData(){
 }
 function importData(){try{const d=JSON.parse(document.getElementById('importBox').value);products=d.products||products;settings=d.settings||settings;orders=d.orders||orders;admins=d.admins||admins;persist();renderAll();renderAdmin();toast('Imported')}catch{toast('Invalid JSON')}}
 function resetCatalog(){if(confirm('Reset products?')){products=structuredClone(DEFAULT_PRODUCTS);save('sa_catalog_version',CATALOG_VERSION);persist();renderAll();renderAdmin()}}
-/* effects */
-function initTilt(){document.querySelectorAll('.tilt,#heroCard').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`};el.onmouseleave=()=>el.style.transform=''})}
-function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('visible')));document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
+/* effects — 3D tilt + glare, banner carousel, sparkles, parallax */
+function initTilt(){document.querySelectorAll('.tilt').forEach(el=>{
+ el.onmousemove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  el.style.transform=`perspective(950px) rotateY(${(x-.5)*11}deg) rotateX(${(.5-y)*11}deg) translateY(-6px)`;
+  el.style.setProperty('--gx',(x*100)+'%');el.style.setProperty('--gy',(y*100)+'%')};
+ el.onmouseleave=()=>{el.style.transform=''}})}
+function initReveal(){
+ const els=document.querySelectorAll('.reveal');
+ if(!('IntersectionObserver'in window)){els.forEach(el=>el.classList.add('visible'));return}
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -4% 0px'});
+ els.forEach(el=>io.observe(el));
+ /* fallback: kabhi text chhupa na rahe */
+ setTimeout(()=>els.forEach(el=>{const r=el.getBoundingClientRect();if(r.top<innerHeight*1.15)el.classList.add('visible')}),1400);
+}
+/* hero banner carousel */
+const BANNERS=[
+ {eyebrow:'Winter Collection 2K26',title:'Wear the<br><em>Art.</em>',text:'Embroidered Airjet Dhanak 3-piece suits, perfumes, watches & beauty — selected at wholesale, delivered to your door across Pakistan.',tag:'URGE Airjet Dhanak 3PC <b>Rs 4,999</b> <small>+ delivery charges</small>',cta:'Shop Winter Suits',href:'category.html?cat=winter-suits'},
+ {eyebrow:'Fragrance Edit',title:'Smell<br><em>Unforgettable.</em>',text:'Long-lasting perfumes for him and her — woody musk, midnight oud, floral bloom and rose satin, 50ml each.',tag:'Perfumes <b>from Rs 3,299</b> <small>+ delivery charges</small>',cta:'Shop Perfumes',href:'category.html?cat=perfumes'},
+ {eyebrow:'Time, Styled',title:'Own Every<br><em>Moment.</em>',text:'Heritage leather, chronograph and gold bracelet watches for men and women — daily aur festive dono ke liye.',tag:'Watches <b>from Rs 2,799</b> <small>+ delivery charges</small>',cta:'Shop Watches',href:'category.html?cat=watches'},
+ {eyebrow:'Festive Jewellery',title:'Shine Like<br><em>Celebration.</em>',text:'Gold-plated necklace sets, rings and bangles — weddings, mehndi aur har festive din ke liye.',tag:'Jewellery <b>from Rs 2,499</b> <small>+ delivery charges</small>',cta:'Shop Jewellery',href:'category.html?cat=jewellery'},
+];
+let bannerIdx=0,bannerTimer=null;
+function bannerShow(i){
+ const slides=document.querySelectorAll('#slides .slide');if(!slides.length)return;
+ bannerIdx=(i+slides.length)%slides.length;
+ slides.forEach((s,k)=>s.classList.toggle('on',k===bannerIdx));
+ document.querySelectorAll('#bannerDots button').forEach((d,k)=>d.classList.toggle('on',k===bannerIdx));
+ const b=BANNERS[bannerIdx];
+ const set=(id,html)=>{const el=$(id);if(el){el.innerHTML=html;el.style.animation='none';void el.offsetWidth;el.style.animation=''}};
+ set('slideEyebrow',b.eyebrow);set('slideTitle',b.title);set('slideText',b.text);set('slideTag',b.tag);
+ const cta=$('slideCta');if(cta){cta.textContent=b.cta;cta.href=b.href}
+ const prog=$('bannerProgress');if(prog){prog.classList.remove('run');void prog.offsetWidth;prog.classList.add('run')}
+}
+function bannerMove(d){bannerShow(bannerIdx+d);bannerAuto()}
+function bannerAuto(){clearInterval(bannerTimer);bannerTimer=setInterval(()=>bannerShow(bannerIdx+1),6500)}
+function initBanner(){
+ const dots=$('bannerDots');if(!dots)return;
+ dots.innerHTML=BANNERS.map((_,i)=>`<button aria-label="Banner ${i+1}" onclick="bannerShow(${i});bannerAuto()"></button>`).join('');
+ bannerShow(0);bannerAuto();
+ const hero=$('heroBanner');
+ hero.addEventListener('mouseenter',()=>clearInterval(bannerTimer));
+ hero.addEventListener('mouseleave',bannerAuto);
+ let tx=null;
+ hero.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+ hero.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>46)bannerMove(dx<0?1:-1);tx=null},{passive:true});
+ /* sparkles */
+ const sp=$('sparkles');
+ if(sp){let h='';for(let i=0;i<26;i++){h+=`<i style="left:${(i*37.7)%100}%;top:${(i*53.3)%92}%;animation-delay:${(i%9)*0.55}s"></i>`}sp.innerHTML=h}
+ /* mouse parallax on floating 3D cards */
+ const fc=$('floatCards');
+ if(fc&&matchMedia('(pointer:fine)').matches){
+  hero.addEventListener('mousemove',e=>{
+   const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+   fc.style.transform=`rotateY(${x*13}deg) rotateX(${-y*10}deg) translate(${x*16}px,${y*12}px)`;
+  });
+  hero.addEventListener('mouseleave',()=>fc.style.transform='');
+ }
+}
+function initWaFloat(){
+ if(document.body.dataset.page==='admin')return;
+ const b=document.createElement('button');b.className='waFloat';b.title='Order on WhatsApp';b.setAttribute('aria-label','Order on WhatsApp');
+ b.innerHTML='✆';b.onclick=()=>window.open(waLink('Assalam o Alaikum! Mujhe S&A Studio se order karna hai.'),'_blank');
+ document.body.appendChild(b);
+}
 route();
 renderAll();
+initBanner();
+initWaFloat();

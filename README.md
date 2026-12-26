@@ -37,3 +37,11 @@ Site ab single-page nahi, multiple pages hain:
 - `about.html` · `faq.html` · `contact.html` · `policies.html` + `privacy-policy.html`, `terms.html`, `shipping-policy.html`, `returns-policy.html`
 - `admin.html` full admin page (all rights waisay hi)
 - Purane hash links (#shop, #admin waghera) naye pages par redirect ho jate hain. `sitemap.xml` mein tamam pages + 72 product URLs hain.
+
+## Redesign 2026-12-26 (impressive banners / 3D / no overlap)
+- Home: 4-banner auto carousel (Winter Suits, Perfumes, Watches, Jewellery) with dots, arrows, swipe, progress bar, Ken Burns zoom, sparkles, giant S&A watermark, 3 floating 3D product cards with mouse parallax.
+- Signature Banners (3 promo cards), big split banner, trust row, animated announcement/marquee, rotating iridescent logo ring, WhatsApp float button.
+- 3D: product/collection/promo/step cards tilt with glare on hover; reveal-on-scroll with fallback so text never stays hidden.
+- Overlap fix: category/subcategory text is now in a solid panel BELOW the image with subcategory pills — no text over images. Product price row wraps cleanly.
+- Same catalog: 72 products, 6 categories x 2 subcategories x 6, min 3 photos, market price, delivery Rs 250 separate. Admin/rights unchanged. Cache-bust ?v=20261226-redesign.
+- Screenshot-verified locally (desktop hero/home, mobile home/shop, product page) + DOM counts: shop 72 cards, collections 18 cards, category 12, subcategory 6, admin Create Super Admin.
