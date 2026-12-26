@@ -1,6 +1,23 @@
 const WA_DEFAULT='923048107172';
 const suitDesc='Winter Collection 2K26 — URGE Airjet Dhanak 3PC Embroidered. Heavy embroidered front & sleeves, dyed/embroidered premium trouser, heavy embroidery / digital printed pashmina shawl. Colour & stuff guaranteed.';
-function suit(n,name,colors){return{id:'suit-'+n,name:'URGE Airjet Dhanak 3PC — '+name,category:'Winter Suits',price:4999,compare:6500,cost:2900,delivery:250,stock:20,badge:'Winter 2K26',desc:suitDesc,colors,sizes:['Unstitched'],images:[1,2,3].map(i=>`images/products/suit-${String(n).padStart(2,'0')}-${i}.jpg`),active:true}}
+function suit(n,name,colors){return{id:'suit-'+n,name:'URGE Airjet Dhanak 3PC — '+name,category:'Winter Suits',subcategory:n<=6?'Embroidered 3PC Suits':'Pashmina Shawl Suits',price:4999,compare:6500,cost:2900,delivery:250,stock:20,badge:'Winter 2K26',desc:suitDesc,colors,sizes:['Unstitched'],images:[1,2,3].map(i=>`images/products/suit-${String(n).padStart(2,'0')}-${i}.jpg`),active:true}}
+/* Har category: 2 subcategories, har subcategory minimum 6 products, har product minimum 3 photos.
+   Market price customer ko show hota hai, supplier cost sirf admin mein, delivery charges alag. */
+const CATALOG_GROUPS=[
+ ['Perfumes',"Men's Perfumes",'perfume-men',3499,1800,'50ml','Long-lasting premium fragrance for men — fresh, woody and musk notes. Confirm stock on WhatsApp before dispatch.',['Woody Musk 50ml','Midnight Oud 50ml','Classic Amber 50ml','Noir Intense 50ml','Royal Musk 50ml','Fresh Citrus 50ml']],
+ ['Perfumes',"Women's Perfumes",'perfume-women',3299,1700,'50ml','Elegant long-lasting fragrance for women — floral, rose and sweet notes. Confirm stock on WhatsApp before dispatch.',['Floral Bloom 50ml','Rose Satin 50ml','Crystal Musk 50ml','Sweet Opal 50ml','Pink Blossom 50ml','Soft Vanilla 50ml']],
+ ['Watches',"Men's Watches",'watch-men',2999,1500,'Standard','Premium analog wrist watch with elegant dial and comfortable strap. Confirm stock on WhatsApp before dispatch.',['Heritage Leather Watch','Classic Analog Watch','Chronograph Watch','Presentation Box Watch','Vintage Dial Watch','Executive Watch']],
+ ['Watches',"Women's Watches",'watch-women',2799,1400,'Standard','Elegant ladies wrist watch — gold and rose-gold styles for daily and festive wear.',['Gold Bracelet Watch','Rose Gold Watch','Crystal Dial Watch','Ladies Classic Watch','Floral Gold Watch','Minimal Gold Watch']],
+ ['Cosmetics','Lips & Face','cosmetics-lips',1499,750,'Standard','Beauty essential with rich colour payoff — lipstick, gloss and face makeup options.',['Matte Liquid Lipstick','Lipstick Shade Set','Flower Lip Balm','Luxury Red Lipstick','Pink Lip Gloss','Gloss Finish Lipstick']],
+ ['Cosmetics','Eyes & Palettes','cosmetics-eyes',1999,950,'Set','Eyeshadow palette and brush sets with blendable shades for daily and party looks.',['Colour Palette & Brushes','Beauty Palette Set','Festive Eyeshadow Palette','Brush & Palette Case','Smoky Palette Set','Artist Palette Kit']],
+ ['Jewellery','Rings & Bangles','jewellery-rings',2499,1200,'Standard','Gold-plated festive jewellery — bangles, bracelets and ring styles. Confirm stock on WhatsApp before dispatch.',['Gold Bangles Set','Ring & Bangle Box','Emerald Bangles','Festive Bangles','Pattern Bangles Set','Intricate Gold Bangles']],
+ ['Jewellery','Necklaces & Earrings','jewellery-necklace',2999,1500,'Standard','Gold-plated necklace and earring sets for weddings and festive occasions.',['Heart Necklace Set','Leaf Design Set','Golden Heart Set','Bridal Necklace Set','Intricate Necklace Set','Gift Box Jewellery Set']],
+ ['Men','Kurtas','men-kurta',3499,1900,'S/M/L/XL','Premium kurta shalwar in breathable fabric — daily, Jummah and festive wear. Confirm size and stock on WhatsApp.',['Blue Kurta Shalwar','Classic Kurta Shalwar','Brown Kurta Shalwar','White Kurta Shalwar','Studio Kurta','Black Kurta']],
+ ['Men','Shawls & Formal Wear','men-shawl',3999,2200,'Standard','Traditional shawl and formal eastern wear for winter and occasions. Confirm stock on WhatsApp before dispatch.',['White Shawl Kurta Set','Traditional Shawl Set','Festive Shawl Look','Black Shawl Formal','Elegant Shawl Set','Grey Wool Shawl']],
+];
+function groupProducts([category,subcategory,slug,price,cost,size,desc,names]){
+ return names.map((name,i)=>({id:slug+'-'+(i+1),name,category,subcategory,price:price+(i%3)*200,compare:Math.round((price+(i%3)*200)*1.3/100)*100-1,cost,delivery:250,stock:20,badge:i===0?'Best Seller':'',desc,colors:['As shown'],sizes:size.split('/'),images:[1,2,3].map(v=>`images/products/${slug}-${i+1}-${v}.jpg`),active:true}));
+}
 const DEFAULT_PRODUCTS=[
  suit(1,'Design 01',['Purple','Teal','Green','Maroon']),suit(2,'Design 02',['Red','Blue','Black']),
  suit(3,'Design 03',['Maroon','Mustard','Teal']),suit(4,'Design 04',['Black','Pink','Green']),
@@ -8,27 +25,25 @@ const DEFAULT_PRODUCTS=[
  suit(7,'Design 07',['Pink','Teal']),suit(8,'Design 08',['Mustard','Black']),
  suit(9,'Design 09',['Purple','Red','Green']),suit(10,'Design 10',['Teal','Maroon']),
  suit(11,'Design 11',['Rust','Blue']),suit(12,'Design 12',['Black','Gold','Pink']),
- {id:'perfume-set',name:'Luxury Perfume Collection 50ml',category:'Perfumes',price:3499,compare:4500,cost:1800,delivery:250,stock:30,badge:'Best Seller',desc:'Long-lasting premium fragrances — rose oud, midnight musk and fresh amber options.',colors:['Rose Oud','Midnight Musk','Fresh Amber'],sizes:['50ml'],images:[1,2,3].map(i=>`images/products/perfume-${i}.jpg`),active:true},
- {id:'watch',name:'Premium Wrist Watch',category:'Watches',price:2999,compare:4200,cost:1500,delivery:250,stock:25,badge:'New',desc:'Elegant everyday watch with premium finish — classic, steel and rose-gold styles.',colors:['Classic','Steel','Rose Gold'],sizes:['Standard'],images:[1,2,3].map(i=>`images/products/watch-${i}.jpg`),active:true},
- {id:'cosmetics',name:'Beauty Essentials Set',category:'Cosmetics',price:1999,compare:2800,cost:950,delivery:250,stock:40,badge:'',desc:'Matte lipstick, eyeshadow palette and gold glow highlighter essentials.',colors:['Nude','Rose','Gold Glow'],sizes:['Set'],images:[1,2,3].map(i=>`images/products/cosmetics-${i}.jpg`),active:true},
- {id:'jewellery',name:'Gold-Plated Jewellery Set',category:'Jewellery',price:2499,compare:3600,cost:1200,delivery:250,stock:20,badge:'',desc:'Gold-plated ring, pearl necklace and kundan earrings — festive ready.',colors:['Gold','Pearl','Kundan'],sizes:['Standard'],images:[1,2,3].map(i=>`images/products/jewellery-${i}.jpg`),active:true},
- {id:'mens',name:"Men's Kurta & Shawl Collection",category:'Men',price:3999,compare:5200,cost:2200,delivery:250,stock:18,badge:'',desc:'Premium kurta shalwar, formal set and woven wool shawl options.',colors:['White','Black','Brown'],sizes:['S','M','L','XL'],images:[1,2,3].map(i=>`images/products/mens-${i}.jpg`),active:true},
- {id:'black-kurta',name:'Classic Black Kurta',category:'Men',price:3499,compare:4500,cost:1900,delivery:250,stock:22,badge:'Premium',desc:'Straight-cut black kurta, stand collar, fabric-covered buttons and buttoned cuffs.',colors:['Black'],sizes:['S','M','L','XL'],images:[1,2,3].map(i=>`images/products/kurta-${i}.jpg`),active:true},
+ ...CATALOG_GROUPS.flatMap(groupProducts),
 ];
+const CATALOG_VERSION=2;
 const DEFAULT_SETTINGS={storeName:'S&A Studio',announcement:'Winter Collection 2K26 live — delivery charges shown separately at checkout',whatsapp:WA_DEFAULT,delivery:250,sections:{collections:true,how:true,faq:true}};
 const RIGHTS=['products','orders','settings','sections','admins','export'];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let products=load('sa_products',null)||structuredClone(DEFAULT_PRODUCTS);
+let products=load('sa_products',null);
+if(!products||load('sa_catalog_version',0)!==CATALOG_VERSION||products.some(p=>!p.subcategory)){products=structuredClone(DEFAULT_PRODUCTS);save('sa_products',products);save('sa_catalog_version',CATALOG_VERSION)}
 let settings={...DEFAULT_SETTINGS,...load('sa_settings',{})};
 let cart=load('sa_cart',[]);let orders=load('sa_orders',[]);
 let admins=load('sa_admins',[]);let session=load('sa_session',null);
-let activeCat='All',current=null,selColor='',selSize='',qty=1,adminTab='products';
+let activeCat='All',activeSub='All',current=null,selColor='',selSize='',qty=1,adminTab='products';
 const rs=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function persist(){save('sa_products',products);save('sa_settings',settings);save('sa_cart',cart);save('sa_orders',orders);save('sa_admins',admins)}
 function categories(){return['All',...new Set(products.filter(p=>p.active).map(p=>p.category))]}
+function subcategories(cat){return['All',...new Set(products.filter(p=>p.active&&(cat==='All'||p.category===cat)).map(p=>p.subcategory).filter(Boolean))]}
 function renderAll(){
  document.getElementById('announce').textContent=settings.announcement;
  document.getElementById('statProducts').textContent=products.filter(p=>p.active).length;
@@ -36,20 +51,22 @@ function renderAll(){
  document.getElementById('how').style.display=settings.sections.how?'':'none';
  document.getElementById('faq').style.display=settings.sections.faq?'':'none';
  const cats=categories().slice(1);
- document.getElementById('collectionGrid').innerHTML=cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);return`<div class="colCard" onclick="setCat('${esc(c)}')"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></div>`}).join('');
+ document.getElementById('collectionGrid').innerHTML=cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);const subs=subcategories(c).slice(1);return`<div class="colCard" onclick="setCat('${esc(c)}')"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${subs.join(' · ')}</small><br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></div>`}).join('');
  document.getElementById('chips').innerHTML=categories().map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${esc(c)}')">${esc(c)}</button>`).join('');
+ const subEl=document.getElementById('subChips');if(subEl)subEl.innerHTML=subcategories(activeCat).map(c=>`<button class="chip sub ${c===activeSub?'active':''}" onclick="setSub('${esc(c)}')">${esc(c)}${c==='All'?'':' ('+products.filter(x=>x.active&&x.subcategory===c&&(activeCat==='All'||x.category===activeCat)).length+')'}</button>`).join('');
  renderProducts();updateCartCount();initReveal();route();
 }
-function setCat(c){activeCat=c;renderAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
+function setCat(c){activeCat=c;activeSub='All';renderAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
+function setSub(c){activeSub=c;renderAll()}
 function renderProducts(){
  let q=(document.getElementById('search')?.value||'').toLowerCase(),sort=document.getElementById('sort')?.value||'featured';
- let list=products.filter(p=>p.active&&(activeCat==='All'||p.category===activeCat)&&(p.name+' '+p.category+' '+p.desc).toLowerCase().includes(q));
+ let list=products.filter(p=>p.active&&(activeCat==='All'||p.category===activeCat)&&(activeSub==='All'||p.subcategory===activeSub)&&(p.name+' '+p.category+' '+(p.subcategory||'')+' '+p.desc).toLowerCase().includes(q));
  if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
  document.getElementById('empty').hidden=list.length>0;
  document.getElementById('grid').innerHTML=list.map(p=>`
  <article class="card tilt" onclick="openProduct('${p.id}')">
   <div class="imgWrap"><img loading="lazy" src="${p.images[0]}" alt="${esc(p.name)}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="photos">${p.images.length} photos</span></div>
-  <div class="cardBody"><small>${esc(p.category)}</small><h3>${esc(p.name)}</h3>
+  <div class="cardBody"><small>${esc(p.category)} › ${esc(p.subcategory||'')}</small><h3>${esc(p.name)}</h3>
   <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
   <div class="delivery">+ ${rs(p.delivery??settings.delivery)} delivery charges</div>
   <button class="addBtn" onclick="event.stopPropagation();quickAdd('${p.id}')">Add to Cart</button></div>
@@ -62,7 +79,7 @@ function openProduct(id){
  document.getElementById('productCard').innerHTML=`<button class="close" onclick="closeModal()">×</button>
  <div class="pGrid"><div><img class="mainImg" id="mainImg" src="${p.images[0]}" alt="${esc(p.name)}">
  <div class="thumbs">${p.images.map((im,i)=>`<img class="${i?'':'active'}" src="${im}" onclick="setImg(this,'${im}')">`).join('')}</div></div>
- <div><small>${esc(p.category)}</small><h2 style="text-align:left">${esc(p.name)}</h2><p>${esc(p.desc)}</p>
+ <div><small>${esc(p.category)} › ${esc(p.subcategory||'')}</small><h2 style="text-align:left">${esc(p.name)}</h2><p>${esc(p.desc)}</p>
  <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
  <div class="delivery">Delivery charges: ${rs(p.delivery??settings.delivery)} (separate)</div>
  ${p.colors?.length?`<b>Colour</b><div class="opts">${p.colors.map(c=>`<button class="opt ${c===selColor?'active':''}" onclick="selOpt('color','${esc(c)}',this)">${esc(c)}</button>`).join('')}</div>`:''}
@@ -159,19 +176,20 @@ function adminLogin(){
 function logout(){session=null;localStorage.removeItem('sa_session');renderAdmin()}
 function adminProducts(){
  return`<h3>Products (${products.length})</h3><button class="addBtn" style="width:auto;padding:12px 22px" onclick="editProduct()">+ Add Product</button>
- <div style="overflow:auto"><table><tr><th>Photo</th><th>Name</th><th>Category</th><th>Market Price</th><th>Supplier Cost</th><th>Delivery</th><th>Stock</th><th>Active</th><th>Actions</th></tr>
- ${products.map(p=>`<tr><td><img src="${p.images[0]}" width="54" height="64" style="object-fit:cover;border-radius:8px"></td><td><b>${esc(p.name)}</b><br><small>${p.images.length} photos</small></td><td>${esc(p.category)}</td><td>${rs(p.price)}</td><td>${rs(p.cost)}</td><td>${rs(p.delivery)}</td><td>${p.stock}</td>
+ <div style="overflow:auto"><table><tr><th>Photo</th><th>Name</th><th>Category</th><th>Subcategory</th><th>Market Price</th><th>Supplier Cost</th><th>Delivery</th><th>Stock</th><th>Active</th><th>Actions</th></tr>
+ ${products.map(p=>`<tr><td><img src="${p.images[0]}" width="54" height="64" style="object-fit:cover;border-radius:8px"></td><td><b>${esc(p.name)}</b><br><small>${p.images.length} photos</small></td><td>${esc(p.category)}</td><td>${esc(p.subcategory||'—')}</td><td>${rs(p.price)}</td><td>${rs(p.cost)}</td><td>${rs(p.delivery)}</td><td>${p.stock}</td>
  <td><span class="toggle ${p.active?'on':''}" onclick="toggleProduct('${p.id}')"></span></td>
  <td><button class="smallBtn" onclick="editProduct('${p.id}')">Edit</button><button class="smallBtn danger" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('')}</table></div><div id="editBox"></div>`;
 }
 function toggleProduct(id){const p=products.find(x=>x.id===id);p.active=!p.active;persist();renderAll();renderAdmin()}
 function deleteProduct(id){if(confirm('Delete this product?')){products=products.filter(p=>p.id!==id);persist();renderAll();renderAdmin()}}
 function editProduct(id){
- const p=products.find(x=>x.id===id)||{id:'',name:'',category:'Winter Suits',price:'',compare:'',cost:'',delivery:settings.delivery,stock:10,badge:'',desc:'',colors:[],sizes:['Unstitched'],images:['','',''],active:true};
+ const p=products.find(x=>x.id===id)||{id:'',name:'',category:'Winter Suits',subcategory:'Embroidered 3PC Suits',price:'',compare:'',cost:'',delivery:settings.delivery,stock:10,badge:'',desc:'',colors:[],sizes:['Unstitched'],images:['','',''],active:true};
  document.getElementById('editBox').innerHTML=`<hr><h3>${id?'Edit':'Add'} Product</h3>
  <input type="hidden" id="epId" value="${esc(p.id)}">
  <div class="field"><label>Name</label><input id="epName" value="${esc(p.name)}"></div>
- <div class="field"><label>Category</label><input id="epCat" value="${esc(p.category)}"></div>
+ <div class="field"><label>Category</label><input id="epCat" list="catList" value="${esc(p.category)}"><datalist id="catList">${categories().slice(1).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+ <div class="field"><label>Subcategory</label><input id="epSub" list="subList" value="${esc(p.subcategory||'')}"><datalist id="subList">${subcategories('All').slice(1).map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
  <div class="field"><label>Market / Selling Price (Rs)</label><input id="epPrice" type="number" value="${p.price}"></div>
  <div class="field"><label>Compare Price (Rs)</label><input id="epCompare" type="number" value="${p.compare||''}"></div>
  <div class="field"><label>Supplier / Wholesale Cost (Rs) — admin only</label><input id="epCost" type="number" value="${p.cost||''}"></div>
@@ -190,7 +208,8 @@ function saveProduct(){
  const images=v('epImages').split('\n').map(s=>s.trim()).filter(Boolean);
  if(images.length<3)return toast('Minimum 3 photos lazmi hain');
  const id=v('epId')||'p'+Date.now();
- const data={id,name:v('epName'),category:v('epCat'),price:+v('epPrice'),compare:+v('epCompare')||0,cost:+v('epCost')||0,delivery:+v('epDelivery'),stock:+v('epStock'),badge:v('epBadge'),desc:v('epDesc'),colors:v('epColors').split(',').map(s=>s.trim()).filter(Boolean),sizes:v('epSizes').split(',').map(s=>s.trim()).filter(Boolean),images,active:true};
+ if(!v('epCat')||!v('epSub'))return toast('Category aur subcategory lazmi hai');
+ const data={id,name:v('epName'),category:v('epCat'),subcategory:v('epSub'),price:+v('epPrice'),compare:+v('epCompare')||0,cost:+v('epCost')||0,delivery:+v('epDelivery'),stock:+v('epStock'),badge:v('epBadge'),desc:v('epDesc'),colors:v('epColors').split(',').map(s=>s.trim()).filter(Boolean),sizes:v('epSizes').split(',').map(s=>s.trim()).filter(Boolean),images,active:true};
  const i=products.findIndex(p=>p.id===id);if(i>=0){data.active=products[i].active;products[i]=data}else products.unshift(data);
  persist();renderAll();renderAdmin();toast('Product saved');
 }
@@ -237,7 +256,7 @@ function exportData(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sa-studio-backup.json';a.click();
 }
 function importData(){try{const d=JSON.parse(document.getElementById('importBox').value);products=d.products||products;settings=d.settings||settings;orders=d.orders||orders;admins=d.admins||admins;persist();renderAll();renderAdmin();toast('Imported')}catch{toast('Invalid JSON')}}
-function resetCatalog(){if(confirm('Reset products?')){products=structuredClone(DEFAULT_PRODUCTS);persist();renderAll();renderAdmin()}}
+function resetCatalog(){if(confirm('Reset products?')){products=structuredClone(DEFAULT_PRODUCTS);save('sa_catalog_version',CATALOG_VERSION);persist();renderAll();renderAdmin()}}
 /* effects */
 function initTilt(){document.querySelectorAll('.tilt,#heroCard').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`};el.onmouseleave=()=>el.style.transform=''})}
 function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('visible')));document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}

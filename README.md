@@ -11,7 +11,7 @@ Dropshipping storefront ready for GitHub Pages hosting (sqaagency account).
 ## Admin
 - First visit to Admin: create the Super Admin account (name, email, password). All rights included.
 - Rights per admin: products, orders, settings, sections, admins, export — tick to assign.
-- Products: add/edit/delete, market price, supplier (wholesale) cost hidden from customers, delivery charges separate, stock, colours, sizes, minimum 3 photos enforced.
+- Products: add/edit/delete, category + subcategory, market price, supplier (wholesale) cost hidden from customers, delivery charges separate, stock, colours, sizes, minimum 3 photos enforced.
 - Orders placed on the site are saved in Admin → Orders with status tracking.
 - Settings: announcement, WhatsApp number, default delivery charges.
 - Home Sections on/off, backup export/import JSON.
@@ -20,4 +20,11 @@ Dropshipping storefront ready for GitHub Pages hosting (sqaagency account).
 GitHub Pages is static: admin data (products/orders/admins) is stored in the browser (localStorage) of the device used. Customer orders also arrive on WhatsApp with full details. For multi-device admin + shared live catalog, connect a backend (e.g. Supabase) — ask SQA Agency to wire it.
 
 ## Catalog
-18 products, each with 3 real photos. Winter suits: wholesale cost Rs 2,900 (admin only), market price Rs 4,999, delivery Rs 250 shown separately. Confirm supplier stock/price before dispatching each order.
+72 products — 6 categories, har category mein 2 subcategories, har subcategory mein 6 products, har product ki minimum 3 photos:
+- Winter Suits: Embroidered 3PC Suits (6), Pashmina Shawl Suits (6) — wholesale cost Rs 2,900 (admin only), market price Rs 4,999
+- Perfumes: Men's Perfumes (6), Women's Perfumes (6)
+- Watches: Men's Watches (6), Women's Watches (6)
+- Cosmetics: Lips & Face (6), Eyes & Palettes (6)
+- Jewellery: Rings & Bangles (6), Necklaces & Earrings (6)
+- Men: Kurtas (6), Shawls & Formal Wear (6)
+Delivery Rs 250 har product par alag show hota hai. Winter suits ki photos real wholesale catalog se hain; baqi categories ki photos stock/sample hain — supplier se order confirm karne se pehle stock, price aur asal product photo confirm kar lein, admin panel se photo/price kabhi bhi badla ja sakta hai.
