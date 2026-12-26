@@ -1,0 +1,245 @@
+const WA_DEFAULT='923048107172';
+const suitDesc='Winter Collection 2K26 — URGE Airjet Dhanak 3PC Embroidered. Heavy embroidered front & sleeves, dyed/embroidered premium trouser, heavy embroidery / digital printed pashmina shawl. Colour & stuff guaranteed.';
+function suit(n,name,colors){return{id:'suit-'+n,name:'URGE Airjet Dhanak 3PC — '+name,category:'Winter Suits',price:4999,compare:6500,cost:2900,delivery:250,stock:20,badge:'Winter 2K26',desc:suitDesc,colors,sizes:['Unstitched'],images:[1,2,3].map(i=>`images/products/suit-${String(n).padStart(2,'0')}-${i}.jpg`),active:true}}
+const DEFAULT_PRODUCTS=[
+ suit(1,'Design 01',['Purple','Teal','Green','Maroon']),suit(2,'Design 02',['Red','Blue','Black']),
+ suit(3,'Design 03',['Maroon','Mustard','Teal']),suit(4,'Design 04',['Black','Pink','Green']),
+ suit(5,'Design 05',['Blue','Rust','Cream']),suit(6,'Design 06',['Green','Maroon','Navy']),
+ suit(7,'Design 07',['Pink','Teal']),suit(8,'Design 08',['Mustard','Black']),
+ suit(9,'Design 09',['Purple','Red','Green']),suit(10,'Design 10',['Teal','Maroon']),
+ suit(11,'Design 11',['Rust','Blue']),suit(12,'Design 12',['Black','Gold','Pink']),
+ {id:'perfume-set',name:'Luxury Perfume Collection 50ml',category:'Perfumes',price:3499,compare:4500,cost:1800,delivery:250,stock:30,badge:'Best Seller',desc:'Long-lasting premium fragrances — rose oud, midnight musk and fresh amber options.',colors:['Rose Oud','Midnight Musk','Fresh Amber'],sizes:['50ml'],images:[1,2,3].map(i=>`images/products/perfume-${i}.jpg`),active:true},
+ {id:'watch',name:'Premium Wrist Watch',category:'Watches',price:2999,compare:4200,cost:1500,delivery:250,stock:25,badge:'New',desc:'Elegant everyday watch with premium finish — classic, steel and rose-gold styles.',colors:['Classic','Steel','Rose Gold'],sizes:['Standard'],images:[1,2,3].map(i=>`images/products/watch-${i}.jpg`),active:true},
+ {id:'cosmetics',name:'Beauty Essentials Set',category:'Cosmetics',price:1999,compare:2800,cost:950,delivery:250,stock:40,badge:'',desc:'Matte lipstick, eyeshadow palette and gold glow highlighter essentials.',colors:['Nude','Rose','Gold Glow'],sizes:['Set'],images:[1,2,3].map(i=>`images/products/cosmetics-${i}.jpg`),active:true},
+ {id:'jewellery',name:'Gold-Plated Jewellery Set',category:'Jewellery',price:2499,compare:3600,cost:1200,delivery:250,stock:20,badge:'',desc:'Gold-plated ring, pearl necklace and kundan earrings — festive ready.',colors:['Gold','Pearl','Kundan'],sizes:['Standard'],images:[1,2,3].map(i=>`images/products/jewellery-${i}.jpg`),active:true},
+ {id:'mens',name:"Men's Kurta & Shawl Collection",category:'Men',price:3999,compare:5200,cost:2200,delivery:250,stock:18,badge:'',desc:'Premium kurta shalwar, formal set and woven wool shawl options.',colors:['White','Black','Brown'],sizes:['S','M','L','XL'],images:[1,2,3].map(i=>`images/products/mens-${i}.jpg`),active:true},
+ {id:'black-kurta',name:'Classic Black Kurta',category:'Men',price:3499,compare:4500,cost:1900,delivery:250,stock:22,badge:'Premium',desc:'Straight-cut black kurta, stand collar, fabric-covered buttons and buttoned cuffs.',colors:['Black'],sizes:['S','M','L','XL'],images:[1,2,3].map(i=>`images/products/kurta-${i}.jpg`),active:true},
+];
+const DEFAULT_SETTINGS={storeName:'S&A Studio',announcement:'Winter Collection 2K26 live — delivery charges shown separately at checkout',whatsapp:WA_DEFAULT,delivery:250,sections:{collections:true,how:true,faq:true}};
+const RIGHTS=['products','orders','settings','sections','admins','export'];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let products=load('sa_products',null)||structuredClone(DEFAULT_PRODUCTS);
+let settings={...DEFAULT_SETTINGS,...load('sa_settings',{})};
+let cart=load('sa_cart',[]);let orders=load('sa_orders',[]);
+let admins=load('sa_admins',[]);let session=load('sa_session',null);
+let activeCat='All',current=null,selColor='',selSize='',qty=1,adminTab='products';
+const rs=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function persist(){save('sa_products',products);save('sa_settings',settings);save('sa_cart',cart);save('sa_orders',orders);save('sa_admins',admins)}
+function categories(){return['All',...new Set(products.filter(p=>p.active).map(p=>p.category))]}
+function renderAll(){
+ document.getElementById('announce').textContent=settings.announcement;
+ document.getElementById('statProducts').textContent=products.filter(p=>p.active).length;
+ document.getElementById('collections').style.display=settings.sections.collections?'':'none';
+ document.getElementById('how').style.display=settings.sections.how?'':'none';
+ document.getElementById('faq').style.display=settings.sections.faq?'':'none';
+ const cats=categories().slice(1);
+ document.getElementById('collectionGrid').innerHTML=cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);return`<div class="colCard" onclick="setCat('${esc(c)}')"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></div>`}).join('');
+ document.getElementById('chips').innerHTML=categories().map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${esc(c)}')">${esc(c)}</button>`).join('');
+ renderProducts();updateCartCount();initReveal();route();
+}
+function setCat(c){activeCat=c;renderAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
+function renderProducts(){
+ let q=(document.getElementById('search')?.value||'').toLowerCase(),sort=document.getElementById('sort')?.value||'featured';
+ let list=products.filter(p=>p.active&&(activeCat==='All'||p.category===activeCat)&&(p.name+' '+p.category+' '+p.desc).toLowerCase().includes(q));
+ if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+ document.getElementById('empty').hidden=list.length>0;
+ document.getElementById('grid').innerHTML=list.map(p=>`
+ <article class="card tilt" onclick="openProduct('${p.id}')">
+  <div class="imgWrap"><img loading="lazy" src="${p.images[0]}" alt="${esc(p.name)}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="photos">${p.images.length} photos</span></div>
+  <div class="cardBody"><small>${esc(p.category)}</small><h3>${esc(p.name)}</h3>
+  <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
+  <div class="delivery">+ ${rs(p.delivery??settings.delivery)} delivery charges</div>
+  <button class="addBtn" onclick="event.stopPropagation();quickAdd('${p.id}')">Add to Cart</button></div>
+ </article>`).join('');
+ initTilt();
+}
+function openProduct(id){
+ current=products.find(p=>p.id===id);selColor=current.colors?.[0]||'';selSize=current.sizes?.[0]||'';qty=1;
+ const p=current;
+ document.getElementById('productCard').innerHTML=`<button class="close" onclick="closeModal()">×</button>
+ <div class="pGrid"><div><img class="mainImg" id="mainImg" src="${p.images[0]}" alt="${esc(p.name)}">
+ <div class="thumbs">${p.images.map((im,i)=>`<img class="${i?'':'active'}" src="${im}" onclick="setImg(this,'${im}')">`).join('')}</div></div>
+ <div><small>${esc(p.category)}</small><h2 style="text-align:left">${esc(p.name)}</h2><p>${esc(p.desc)}</p>
+ <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
+ <div class="delivery">Delivery charges: ${rs(p.delivery??settings.delivery)} (separate)</div>
+ ${p.colors?.length?`<b>Colour</b><div class="opts">${p.colors.map(c=>`<button class="opt ${c===selColor?'active':''}" onclick="selOpt('color','${esc(c)}',this)">${esc(c)}</button>`).join('')}</div>`:''}
+ ${p.sizes?.length?`<b>Size / Type</b><div class="opts">${p.sizes.map(s=>`<button class="opt ${s===selSize?'active':''}" onclick="selOpt('size','${esc(s)}',this)">${esc(s)}</button>`).join('')}</div>`:''}
+ <b>Quantity</b><div class="qty"><button onclick="chgQty(-1)">−</button><b id="qtyVal">1</b><button onclick="chgQty(1)">+</button></div>
+ <div class="totalBox" id="pTotal"></div>
+ <button class="addBtn" onclick="addCurrent()">Add to Cart</button>
+ <button class="addBtn" style="margin-top:10px;background:#22c55e;color:#fff" onclick="waOrderCurrent()">Order on WhatsApp</button>
+ </div></div>`;
+ document.getElementById('productModal').hidden=false;updatePTotal();
+}
+function setImg(el,src){document.getElementById('mainImg').src=src;document.querySelectorAll('.thumbs img').forEach(i=>i.classList.remove('active'));el.classList.add('active')}
+function selOpt(type,val,el){if(type==='color')selColor=val;else selSize=val;el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('active'));el.classList.add('active')}
+function chgQty(d){qty=Math.max(1,qty+d);document.getElementById('qtyVal').textContent=qty;updatePTotal()}
+function updatePTotal(){const p=current,d=p.delivery??settings.delivery;document.getElementById('pTotal').innerHTML=`<div><span>Product × ${qty}</span><b>${rs(p.price*qty)}</b></div><div><span>Delivery charges</span><b>${rs(d)}</b></div><div class="grand"><span>Total</span><span>${rs(p.price*qty+d)}</span></div>`}
+function closeModal(){document.getElementById('productModal').hidden=true}
+function quickAdd(id){const p=products.find(x=>x.id===id);pushCart(p,p.colors?.[0]||'',p.sizes?.[0]||'',1)}
+function addCurrent(){pushCart(current,selColor,selSize,qty);closeModal()}
+function pushCart(p,color,size,q){
+ const key=[p.id,color,size].join('|'),ex=cart.find(i=>i.key===key);
+ if(ex)ex.qty+=q;else cart.push({key,id:p.id,name:p.name,price:p.price,delivery:p.delivery??settings.delivery,image:p.images[0],color,size,qty:q});
+ persist();updateCartCount();toast('Added to cart');openCart();
+}
+function updateCartCount(){document.getElementById('cartCount').textContent=cart.reduce((a,i)=>a+i.qty,0)}
+function cartTotals(){const sub=cart.reduce((a,i)=>a+i.price*i.qty,0),del=cart.length?Math.max(...cart.map(i=>i.delivery??settings.delivery)):0;return{sub,del,total:sub+del}}
+function openCart(){
+ const t=cartTotals();
+ document.getElementById('cartCard').innerHTML=`<button class="close" onclick="closeCart()">×</button><h2 style="text-align:left">Your Cart</h2>
+ ${cart.length?cart.map((i,idx)=>`<div class="cartItem"><img src="${i.image}"><div><b>${esc(i.name)}</b><br><small>${esc(i.color)} ${esc(i.size)} × ${i.qty}</small><br><b>${rs(i.price*i.qty)}</b><br><button class="smallBtn" onclick="cartQty(${idx},-1)">−</button><button class="smallBtn" onclick="cartQty(${idx},1)">+</button><button class="smallBtn danger" onclick="removeCart(${idx})">Remove</button></div></div>`).join(''):'<p>Cart is empty.</p>'}
+ <div class="totalBox"><div><span>Subtotal</span><b>${rs(t.sub)}</b></div><div><span>Delivery charges</span><b>${rs(t.del)}</b></div><div class="grand"><span>Total</span><span>${rs(t.total)}</span></div></div>
+ ${cart.length?`<div class="field"><label>Your Name</label><input id="coName"></div><div class="field"><label>Mobile / WhatsApp</label><input id="coPhone"></div>
+ <div class="field"><label>Full Address</label><textarea id="coAddr" rows="2"></textarea></div>
+ <div class="field"><label>Payment</label><select id="coPay"><option>Cash on Delivery</option><option>Advance Payment</option></select></div>
+ <button class="addBtn" style="background:#22c55e;color:#fff" onclick="checkout()">Place Order on WhatsApp</button>`:''}`;
+ document.getElementById('cartDrawer').hidden=false;
+}
+function closeCart(){document.getElementById('cartDrawer').hidden=true}
+function cartQty(i,d){cart[i].qty+=d;if(cart[i].qty<1)cart.splice(i,1);persist();updateCartCount();openCart()}
+function removeCart(i){cart.splice(i,1);persist();updateCartCount();openCart()}
+function waLink(text){return`https://wa.me/${settings.whatsapp}?text=${encodeURIComponent(text)}`}
+function waOrderCurrent(){const p=current,d=p.delivery??settings.delivery;window.open(waLink(`Assalam o Alaikum! I want to order:\n${p.name}\nColour: ${selColor}\nSize/Type: ${selSize}\nQty: ${qty}\nPrice: ${rs(p.price*qty)}\nDelivery: ${rs(d)}\nTotal: ${rs(p.price*qty+d)}`),'_blank')}
+function checkout(){
+ const name=document.getElementById('coName').value.trim(),phone=document.getElementById('coPhone').value.trim(),addr=document.getElementById('coAddr').value.trim(),pay=document.getElementById('coPay').value;
+ if(!name||!phone||!addr)return toast('Name, mobile aur address lazmi hai');
+ const t=cartTotals(),no='SA'+Date.now().toString().slice(-8);
+ const order={no,date:new Date().toISOString(),name,phone,addr,pay,items:structuredClone(cart),...t,status:'Pending'};
+ orders.unshift(order);const lines=cart.map(i=>`• ${i.name} (${i.color} ${i.size}) × ${i.qty} = ${rs(i.price*i.qty)}`).join('\n');
+ cart=[];persist();updateCartCount();closeCart();
+ window.open(waLink(`Assalam o Alaikum! New order ${no}\nName: ${name}\nMobile: ${phone}\nAddress: ${addr}\nPayment: ${pay}\n${lines}\nSubtotal: ${rs(t.sub)}\nDelivery charges: ${rs(t.del)}\nTotal: ${rs(t.total)}`),'_blank');
+ toast('Order '+no+' placed');
+}
+/* ADMIN */
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return String(h)}
+function me(){return admins.find(a=>a.email===session)}
+function can(r){const a=me();return a&&(a.super||a.rights.includes(r))}
+function route(){
+ const admin=location.hash.startsWith('#admin');
+ document.getElementById('storefront').hidden=admin;document.getElementById('adminView').hidden=!admin;
+ if(admin)renderAdmin();
+}
+window.addEventListener('hashchange',route);
+function renderAdmin(){
+ const login=document.getElementById('adminLogin'),dash=document.getElementById('adminDash');
+ if(!session||!me()){
+  dash.hidden=true;login.hidden=false;
+  login.innerHTML=admins.length?`<h3>Admin Login</h3><div class="field"><label>Email</label><input id="adEmail" type="email"></div><div class="field"><label>Password</label><input id="adPass" type="password"></div><button class="addBtn" onclick="adminLogin()">Login</button>`
+  :`<h3>Create Super Admin</h3><p>First time setup — apna admin account banao. Tamam rights isi account ko milenge.</p><div class="field"><label>Name</label><input id="adName"></div><div class="field"><label>Email</label><input id="adEmail" type="email" value="sqaagency@gmail.com"></div><div class="field"><label>Password</label><input id="adPass" type="password"></div><button class="addBtn" onclick="createSuper()">Create Super Admin</button>`;
+  return;
+ }
+ login.hidden=true;dash.hidden=false;
+ const tabs=[['products','Products'],['orders','Orders'],['settings','Settings'],['sections','Home Sections'],['admins','Admins & Rights'],['export','Backup']].filter(([k])=>can(k));
+ if(!tabs.some(([k])=>k===adminTab))adminTab=tabs[0]?.[0]||'products';
+ document.getElementById('adminTabs').innerHTML=tabs.map(([k,l])=>`<button class="chip ${adminTab===k?'active':''}" onclick="adminTab='${k}';renderAdmin()">${l}</button>`).join('')+`<button class="chip" onclick="logout()">Logout (${esc(me().email)})</button>`;
+ const b=document.getElementById('adminBody');
+ if(adminTab==='products')b.innerHTML=adminProducts();
+ else if(adminTab==='orders')b.innerHTML=adminOrders();
+ else if(adminTab==='settings')b.innerHTML=adminSettings();
+ else if(adminTab==='sections')b.innerHTML=adminSections();
+ else if(adminTab==='admins')b.innerHTML=adminAdmins();
+ else b.innerHTML=`<h3>Backup / Restore</h3><button class="smallBtn" onclick="exportData()">Export JSON</button>
+ <div class="field"><label>Import JSON</label><textarea id="importBox" rows="6"></textarea></div><button class="smallBtn" onclick="importData()">Import</button>
+ <hr><button class="smallBtn danger" onclick="resetCatalog()">Reset products to default</button>`;
+}
+function createSuper(){
+ const name=document.getElementById('adName').value.trim(),email=document.getElementById('adEmail').value.trim().toLowerCase(),pass=document.getElementById('adPass').value;
+ if(!name||!email||pass.length<6)return toast('Name, email aur 6+ character password lazmi');
+ admins=[{name,email,pass:hash(pass),super:true,rights:[...RIGHTS],active:true}];session=email;save('sa_session',session);persist();renderAdmin();toast('Super Admin created');
+}
+function adminLogin(){
+ const email=document.getElementById('adEmail').value.trim().toLowerCase(),pass=document.getElementById('adPass').value;
+ const a=admins.find(x=>x.email===email&&x.pass===hash(pass)&&x.active!==false);
+ if(!a)return toast('Login ghalat hai');session=email;save('sa_session',session);renderAdmin();
+}
+function logout(){session=null;localStorage.removeItem('sa_session');renderAdmin()}
+function adminProducts(){
+ return`<h3>Products (${products.length})</h3><button class="addBtn" style="width:auto;padding:12px 22px" onclick="editProduct()">+ Add Product</button>
+ <div style="overflow:auto"><table><tr><th>Photo</th><th>Name</th><th>Category</th><th>Market Price</th><th>Supplier Cost</th><th>Delivery</th><th>Stock</th><th>Active</th><th>Actions</th></tr>
+ ${products.map(p=>`<tr><td><img src="${p.images[0]}" width="54" height="64" style="object-fit:cover;border-radius:8px"></td><td><b>${esc(p.name)}</b><br><small>${p.images.length} photos</small></td><td>${esc(p.category)}</td><td>${rs(p.price)}</td><td>${rs(p.cost)}</td><td>${rs(p.delivery)}</td><td>${p.stock}</td>
+ <td><span class="toggle ${p.active?'on':''}" onclick="toggleProduct('${p.id}')"></span></td>
+ <td><button class="smallBtn" onclick="editProduct('${p.id}')">Edit</button><button class="smallBtn danger" onclick="deleteProduct('${p.id}')">Delete</button></td></tr>`).join('')}</table></div><div id="editBox"></div>`;
+}
+function toggleProduct(id){const p=products.find(x=>x.id===id);p.active=!p.active;persist();renderAll();renderAdmin()}
+function deleteProduct(id){if(confirm('Delete this product?')){products=products.filter(p=>p.id!==id);persist();renderAll();renderAdmin()}}
+function editProduct(id){
+ const p=products.find(x=>x.id===id)||{id:'',name:'',category:'Winter Suits',price:'',compare:'',cost:'',delivery:settings.delivery,stock:10,badge:'',desc:'',colors:[],sizes:['Unstitched'],images:['','',''],active:true};
+ document.getElementById('editBox').innerHTML=`<hr><h3>${id?'Edit':'Add'} Product</h3>
+ <input type="hidden" id="epId" value="${esc(p.id)}">
+ <div class="field"><label>Name</label><input id="epName" value="${esc(p.name)}"></div>
+ <div class="field"><label>Category</label><input id="epCat" value="${esc(p.category)}"></div>
+ <div class="field"><label>Market / Selling Price (Rs)</label><input id="epPrice" type="number" value="${p.price}"></div>
+ <div class="field"><label>Compare Price (Rs)</label><input id="epCompare" type="number" value="${p.compare||''}"></div>
+ <div class="field"><label>Supplier / Wholesale Cost (Rs) — admin only</label><input id="epCost" type="number" value="${p.cost||''}"></div>
+ <div class="field"><label>Delivery Charges (Rs) — separate</label><input id="epDelivery" type="number" value="${p.delivery}"></div>
+ <div class="field"><label>Stock</label><input id="epStock" type="number" value="${p.stock}"></div>
+ <div class="field"><label>Badge</label><input id="epBadge" value="${esc(p.badge||'')}"></div>
+ <div class="field"><label>Description</label><textarea id="epDesc" rows="3">${esc(p.desc)}</textarea></div>
+ <div class="field"><label>Colours (comma separated)</label><input id="epColors" value="${esc((p.colors||[]).join(', '))}"></div>
+ <div class="field"><label>Sizes (comma separated)</label><input id="epSizes" value="${esc((p.sizes||[]).join(', '))}"></div>
+ <div class="field"><label>Photo URLs / paths — minimum 3, one per line</label><textarea id="epImages" rows="4">${esc(p.images.join('\n'))}</textarea></div>
+ <button class="addBtn" onclick="saveProduct()">Save Product</button>`;
+ document.getElementById('editBox').scrollIntoView({behavior:'smooth'});
+}
+function saveProduct(){
+ const v=id=>document.getElementById(id).value.trim();
+ const images=v('epImages').split('\n').map(s=>s.trim()).filter(Boolean);
+ if(images.length<3)return toast('Minimum 3 photos lazmi hain');
+ const id=v('epId')||'p'+Date.now();
+ const data={id,name:v('epName'),category:v('epCat'),price:+v('epPrice'),compare:+v('epCompare')||0,cost:+v('epCost')||0,delivery:+v('epDelivery'),stock:+v('epStock'),badge:v('epBadge'),desc:v('epDesc'),colors:v('epColors').split(',').map(s=>s.trim()).filter(Boolean),sizes:v('epSizes').split(',').map(s=>s.trim()).filter(Boolean),images,active:true};
+ const i=products.findIndex(p=>p.id===id);if(i>=0){data.active=products[i].active;products[i]=data}else products.unshift(data);
+ persist();renderAll();renderAdmin();toast('Product saved');
+}
+function adminOrders(){
+ return`<h3>Orders (${orders.length})</h3>${orders.length?orders.map((o,i)=>`<div class="cartItem"><div><b>${o.no}</b> — ${esc(o.name)} (${esc(o.phone)})<br>${esc(o.addr)}<br>${o.items.map(x=>esc(x.name)+' × '+x.qty).join('<br>')}<br>Subtotal ${rs(o.sub)} + Delivery ${rs(o.del)} = <b>${rs(o.total)}</b> · ${esc(o.pay)}<br>
+ <select onchange="orders[${i}].status=this.value;persist()">${['Pending','Confirmed','Dispatched','Delivered','Cancelled'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select>
+ <button class="smallBtn danger" onclick="orders.splice(${i},1);persist();renderAdmin()">Delete</button></div></div>`).join(''):'<p>No orders yet.</p>'}`;
+}
+function adminSettings(){
+ return`<h3>Store Settings</h3>
+ <div class="field"><label>Announcement</label><input id="stAnn" value="${esc(settings.announcement)}"></div>
+ <div class="field"><label>WhatsApp Number (country code, no +)</label><input id="stWa" value="${esc(settings.whatsapp)}"></div>
+ <div class="field"><label>Default Delivery Charges (Rs)</label><input id="stDel" type="number" value="${settings.delivery}"></div>
+ <button class="addBtn" onclick="saveSettings()">Save Settings</button>
+ <hr><h3>Change My Password</h3><div class="field"><label>New Password</label><input id="newPass" type="password"></div>
+ <button class="smallBtn" onclick="changePass()">Change Password</button>`;
+}
+function saveSettings(){settings.announcement=document.getElementById('stAnn').value;settings.whatsapp=document.getElementById('stWa').value.replace(/\D/g,'');settings.delivery=+document.getElementById('stDel').value;persist();renderAll();toast('Settings saved')}
+function changePass(){const p=document.getElementById('newPass').value;if(p.length<6)return toast('6+ characters');me().pass=hash(p);persist();toast('Password changed')}
+function adminSections(){
+ return`<h3>Home Sections On / Off</h3>${Object.keys(settings.sections).map(k=>`<p><span class="toggle ${settings.sections[k]?'on':''}" onclick="settings.sections.${k}=!settings.sections.${k};persist();renderAll();renderAdmin()"></span> <b>${k}</b></p>`).join('')}`;
+}
+function adminAdmins(){
+ return`<h3>Admins & Rights</h3>
+ ${admins.map((a,i)=>`<div class="cartItem"><div><b>${esc(a.name)}</b> ${a.super?'(Super Admin)':''}<br>${esc(a.email)}<br>
+ ${RIGHTS.map(r=>`<label style="margin-right:12px"><input type="checkbox" ${a.rights.includes(r)?'checked':''} ${a.super?'disabled':''} onchange="toggleRight(${i},'${r}',this.checked)"> ${r}</label>`).join('')}
+ <br>${a.super?'':`<button class="smallBtn" onclick="resetAdminPass(${i})">Set Password</button><button class="smallBtn danger" onclick="admins.splice(${i},1);persist();renderAdmin()">Remove</button>`}
+ </div></div>`).join('')}
+ <hr><h3>Create Admin</h3><div class="field"><label>Name</label><input id="naName"></div><div class="field"><label>Email</label><input id="naEmail" type="email"></div><div class="field"><label>Password</label><input id="naPass" type="password"></div>
+ <p>${RIGHTS.map(r=>`<label style="margin-right:12px"><input type="checkbox" class="naRight" value="${r}"> ${r}</label>`).join('')}</p>
+ <button class="addBtn" onclick="createAdmin()">Create Admin</button>`;
+}
+function toggleRight(i,r,on){const a=admins[i];a.rights=on?[...new Set([...a.rights,r])]:a.rights.filter(x=>x!==r);persist();toast('Rights updated')}
+function resetAdminPass(i){const p=prompt('New password');if(p&&p.length>=6){admins[i].pass=hash(p);persist();toast('Password set')}}
+function createAdmin(){
+ const name=document.getElementById('naName').value.trim(),email=document.getElementById('naEmail').value.trim().toLowerCase(),pass=document.getElementById('naPass').value;
+ if(!name||!email||pass.length<6)return toast('Name, email, 6+ password lazmi');
+ if(admins.some(a=>a.email===email))return toast('Email already exists');
+ admins.push({name,email,pass:hash(pass),super:false,rights:[...document.querySelectorAll('.naRight:checked')].map(x=>x.value),active:true});
+ persist();renderAdmin();toast('Admin created');
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify({products,settings,orders,admins},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sa-studio-backup.json';a.click();
+}
+function importData(){try{const d=JSON.parse(document.getElementById('importBox').value);products=d.products||products;settings=d.settings||settings;orders=d.orders||orders;admins=d.admins||admins;persist();renderAll();renderAdmin();toast('Imported')}catch{toast('Invalid JSON')}}
+function resetCatalog(){if(confirm('Reset products?')){products=structuredClone(DEFAULT_PRODUCTS);persist();renderAll();renderAdmin()}}
+/* effects */
+function initTilt(){document.querySelectorAll('.tilt,#heroCard').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`};el.onmouseleave=()=>el.style.transform=''})}
+function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('visible')));document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
+document.getElementById('productModal').addEventListener('click',e=>{if(e.target.id==='productModal')closeModal()});
+renderAll();
