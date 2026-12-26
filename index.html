@@ -2,56 +2,47 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>S&A Studio — Creative Collective | Fashion, Perfumes & Accessories Pakistan</title>
-<meta name="description" content="S&A Studio Creative Collective — 72 products in 6 categories and 12 subcategories — embroidered winter suits, perfumes, watches, cosmetics, jewellery and menswear delivered across Pakistan. Market prices, delivery charges shown separately.">
+<meta name="description" content="S&A Studio Creative Collective — 72 products in 6 categories and 12 subcategories. Market prices, delivery charges shown separately, delivered across Pakistan.">
 <meta name="theme-color" content="#0b0b2a">
 <link rel="icon" href="images/favicon.png">
-<meta property="og:title" content="S&A Studio — Creative Collective">
-<meta property="og:description" content="Premium fashion delivered across Pakistan.">
+<meta property="og:title" content="S&A Studio — Creative Collective | Fashion, Perfumes & Accessories Pakistan">
+<meta property="og:description" content="S&A Studio Creative Collective — 72 products in 6 categories and 12 subcategories. Market prices, delivery charges shown separately, delivered across Pakistan.">
 <meta property="og:image" content="images/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261226-subcat2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&amp;family=Inter:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261226-multipage">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"S&A Studio Creative Collective","areaServed":"PK","currenciesAccepted":"PKR"}</script>
-</head><body>
+</head><body data-page="home">
 <div class="announce" id="announce">Winter Collection 2K26 live — delivery charges shown separately at checkout</div>
 <header>
- <a class="brand" href="#"><img src="images/logo.png" alt="S&A Studio logo"><span>S&A STUDIO<small>CREATIVE COLLECTIVE</small></span></a>
- <nav><a href="#shop">Shop</a><a href="#collections">Collections</a><a href="#how">How to Order</a><a href="#faq">FAQ</a><a href="#admin">Admin</a></nav>
+ <a class="brand" href="index.html"><img src="images/logo.png" alt="S&A Studio logo"><span>S&A STUDIO<small>CREATIVE COLLECTIVE</small></span></a>
+ <nav><a href="index.html" class=active>Home</a><a href="shop.html">Shop</a><a href="collections.html">Collections</a><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="admin.html">Admin</a></nav>
  <button class="cartBtn" onclick="openCart()">Cart <b id="cartCount">0</b></button>
 </header>
 
-<main id="storefront">
+<main>
 <section class="hero">
  <div class="orb o1"></div><div class="orb o2"></div>
  <div class="heroText reveal">
   <p class="eyebrow">WINTER COLLECTION 2K26</p>
   <h1>Wear the<br><em>Art.</em></h1>
-  <p>Embroidered Airjet Dhanak 3-piece suits, perfumes, watches & beauty — selected at wholesale, delivered to your door across Pakistan.</p>
-  <div class="heroCtas"><a class="btn gold" href="#shop">Shop Now</a><a class="btn ghost" href="#collections">Explore Collections</a></div>
-  <div class="stats"><div><b id="statProducts">72</b><span>Products</span></div><div><b>3+</b><span>Photos each</span></div><div><b>PK</b><span>Nationwide delivery</span></div></div>
+  <p>Embroidered Airjet Dhanak 3-piece suits, perfumes, watches &amp; beauty — selected at wholesale, delivered to your door across Pakistan.</p>
+  <div class="heroCtas"><a class="btn gold" href="shop.html">Shop Now</a><a class="btn ghost" href="collections.html">Explore Collections</a></div>
+  <div class="stats"><div><b id="statProducts">72</b><span>Products</span></div><div><b>12</b><span>Subcategories</span></div><div><b>3+</b><span>Photos each</span></div><div><b>PK</b><span>Nationwide delivery</span></div></div>
  </div>
  <div class="heroCard reveal" id="heroCard"><img src="images/products/suit-01-1.jpg" alt="Embroidered winter suit"><div class="heroPrice">URGE Airjet Dhanak 3PC<b>Rs 4,999</b><small>+ delivery charges</small></div></div>
 </section>
-
 <div class="marquee"><div>EMBROIDERED SUITS ✦ PERFUMES ✦ WATCHES ✦ COSMETICS ✦ JEWELLERY ✦ DELIVERY ACROSS PAKISTAN ✦&nbsp;</div><div>EMBROIDERED SUITS ✦ PERFUMES ✦ WATCHES ✦ COSMETICS ✦ JEWELLERY ✦ DELIVERY ACROSS PAKISTAN ✦&nbsp;</div></div>
-
 <section id="collections" class="section">
  <p class="eyebrow center">COLLECTIONS</p><h2>Shop by Collection</h2>
  <div class="collections" id="collectionGrid"></div>
+ <p class="note" style="margin-top:24px"><a class="btn ghost" href="collections.html">All Collections &amp; Subcategories</a></p>
 </section>
-
-<section id="shop" class="section">
- <p class="eyebrow center">THE CATALOG</p><h2>All Products</h2>
- <p class="note">Market price shown on every product. <b>Delivery charges are separate</b> and added clearly in cart — no hidden charges.</p>
- <div class="toolbar">
-  <input id="search" placeholder="Search products…" oninput="renderProducts()">
-  <select id="sort" onchange="renderProducts()"><option value="featured">Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name A–Z</option></select>
- </div>
- <div class="chips" id="chips"></div>
- <div class="chips subChips" id="subChips"></div>
- <div class="grid" id="grid"></div>
- <p id="empty" class="note" hidden>No products found.</p>
+<section class="section">
+ <p class="eyebrow center">FEATURED</p><h2>Featured Products</h2>
+ <p class="note">Har category se selected designs. Market price shown, <b>delivery charges separate</b>.</p>
+ <div class="grid" id="featuredGrid"></div>
+ <p class="note" style="margin-top:28px"><a class="btn gold" href="shop.html">View All 72 Products</a></p>
 </section>
-
 <section id="how" class="section">
  <p class="eyebrow center">SIMPLE ORDERING</p><h2>How to Order</h2>
  <div class="steps">
@@ -60,35 +51,22 @@
   <div class="step reveal"><b>3</b><h3>Delivered to You</h3><p>Your parcel is packed and shipped directly to your address anywhere in Pakistan.</p></div>
  </div>
 </section>
-
 <section id="faq" class="section narrow">
  <p class="eyebrow center">FAQ</p><h2>Questions</h2>
  <details><summary>Are delivery charges included in the price?</summary><p>No. Product price and delivery charges are shown separately in your cart, so you always see the full total before ordering.</p></details>
  <details><summary>How do I pay?</summary><p>Cash on Delivery or advance payment — confirm your preferred method on WhatsApp when you place the order.</p></details>
- <details><summary>What if the item is damaged or wrong?</summary><p>Send clear photos on WhatsApp within 7 days of delivery and we will arrange exchange or refund as per policy.</p></details>
- <details><summary>Do colours match the photos?</summary><p>Photos are of the real product. Slight colour variation can occur due to screen settings and lighting.</p></details>
+ <p class="note" style="margin-top:20px"><a class="btn ghost" href="faq.html">All FAQs</a></p>
 </section>
 </main>
-
-<section id="adminView" class="section" hidden>
- <p class="eyebrow center">S&A STUDIO</p><h2>Admin Panel</h2>
- <div id="adminLogin" class="panel narrowBox"></div>
- <div id="adminDash" hidden>
-  <div class="adminTabs" id="adminTabs"></div>
-  <div id="adminBody" class="panel"></div>
- </div>
-</section>
-
 <footer>
  <img src="images/logo.png" alt="S&A Studio">
  <p><b>S&A STUDIO</b> · Creative Collective</p>
- <p>Fashion, perfumes & accessories — delivered across Pakistan.</p>
- <p class="footLinks"><a href="#shop">Shop</a> · <a href="#faq">FAQ</a> · <a href="#admin">Admin</a></p>
+ <p>Fashion, perfumes &amp; accessories — delivered across Pakistan.</p>
+ <p class="footLinks"><a href="index.html">Home</a> · <a href="shop.html">Shop</a> · <a href="collections.html">Collections</a> · <a href="about.html">About</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a></p>
+ <p class="footLinks"><a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="shipping-policy.html">Shipping Policy</a> · <a href="returns-policy.html">Returns Policy</a> · <a href="admin.html">Admin</a></p>
  <small>Made by SQA AGENCY</small>
 </footer>
-
-<div class="modal" id="productModal" hidden><div class="modalCard" id="productCard"></div></div>
 <div class="drawer" id="cartDrawer" hidden><div class="drawerCard" id="cartCard"></div></div>
 <div class="toast" id="toast"></div>
-<script src="assets/app.js?v=20261226-subcat2"></script>
+<script src="assets/app.js?v=20261226-multipage"></script>
 </body></html>

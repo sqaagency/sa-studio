@@ -1,1 +1,42 @@
-<!doctype html><meta charset="utf-8"><title>S&A Studio Admin</title><script>location.replace('index.html#admin')</script>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel — S&A Studio</title>
+<meta name="description" content="S&A Studio admin panel — products, orders, settings, admins aur rights.">
+<meta name="theme-color" content="#0b0b2a">
+<link rel="icon" href="images/favicon.png">
+<meta property="og:title" content="Admin Panel — S&A Studio">
+<meta property="og:description" content="S&A Studio admin panel — products, orders, settings, admins aur rights.">
+<meta property="og:image" content="images/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&amp;family=Inter:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=20261226-multipage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"OnlineStore","name":"S&A Studio Creative Collective","areaServed":"PK","currenciesAccepted":"PKR"}</script>
+</head><body data-page="admin">
+<div class="announce" id="announce">Winter Collection 2K26 live — delivery charges shown separately at checkout</div>
+<header>
+ <a class="brand" href="index.html"><img src="images/logo.png" alt="S&A Studio logo"><span>S&A STUDIO<small>CREATIVE COLLECTIVE</small></span></a>
+ <nav><a href="index.html">Home</a><a href="shop.html">Shop</a><a href="collections.html">Collections</a><a href="about.html">About</a><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="admin.html" class=active>Admin</a></nav>
+ <button class="cartBtn" onclick="openCart()">Cart <b id="cartCount">0</b></button>
+</header>
+
+<main><section id="adminView" class="section">
+ <p class="eyebrow center">S&A STUDIO</p><h2>Admin Panel</h2>
+ <div id="adminLogin" class="panel narrowBox"></div>
+ <div id="adminDash" hidden>
+  <div class="adminTabs" id="adminTabs"></div>
+  <div id="adminBody" class="panel"></div>
+ </div>
+ <p class="note" style="margin-top:24px"><a href="index.html">← Back to Store</a></p>
+</section></main>
+<footer>
+ <img src="images/logo.png" alt="S&A Studio">
+ <p><b>S&A STUDIO</b> · Creative Collective</p>
+ <p>Fashion, perfumes &amp; accessories — delivered across Pakistan.</p>
+ <p class="footLinks"><a href="index.html">Home</a> · <a href="shop.html">Shop</a> · <a href="collections.html">Collections</a> · <a href="about.html">About</a> · <a href="faq.html">FAQ</a> · <a href="contact.html">Contact</a></p>
+ <p class="footLinks"><a href="privacy-policy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · <a href="shipping-policy.html">Shipping Policy</a> · <a href="returns-policy.html">Returns Policy</a> · <a href="admin.html">Admin</a></p>
+ <small>Made by SQA AGENCY</small>
+</footer>
+<div class="drawer" id="cartDrawer" hidden><div class="drawerCard" id="cartCard"></div></div>
+<div class="toast" id="toast"></div>
+<script src="assets/app.js?v=20261226-multipage"></script>
+</body></html>

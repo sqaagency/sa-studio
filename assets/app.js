@@ -40,64 +40,117 @@ let admins=load('sa_admins',[]);let session=load('sa_session',null);
 let activeCat='All',activeSub='All',current=null,selColor='',selSize='',qty=1,adminTab='products';
 const rs=n=>'Rs '+Number(n||0).toLocaleString('en-PK');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slugify=s=>String(s).toLowerCase().replace(/'/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const catUrl=c=>'category.html?cat='+slugify(c);
+const subUrl=(c,s)=>'subcategory.html?cat='+slugify(c)+'&sub='+slugify(s);
+const productUrl=p=>'product.html?id='+encodeURIComponent(p.id||p);
+const $=id=>document.getElementById(id);
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 function persist(){save('sa_products',products);save('sa_settings',settings);save('sa_cart',cart);save('sa_orders',orders);save('sa_admins',admins)}
 function categories(){return['All',...new Set(products.filter(p=>p.active).map(p=>p.category))]}
 function subcategories(cat){return['All',...new Set(products.filter(p=>p.active&&(cat==='All'||p.category===cat)).map(p=>p.subcategory).filter(Boolean))]}
+function categoryCardsHTML(cats){return cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);const subs=subcategories(c).slice(1);return`<a class="colCard" href="${catUrl(c)}"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${subs.join(' · ')}</small><br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></a>`}).join('')}
+function subcategoryCardsHTML(list){return list.map(([c,s])=>{const p=products.find(x=>x.active&&x.category===c&&x.subcategory===s);if(!p)return'';return`<a class="colCard subCard" href="${subUrl(c,s)}"><img src="${p.images[0]}" alt="${esc(s)}"><span>${esc(s)}<br><small>${esc(c)} · ${products.filter(x=>x.active&&x.category===c&&x.subcategory===s).length} products</small></span></a>`}).join('')}
+function allSubPairs(){const seen=new Set(),out=[];products.filter(p=>p.active).forEach(p=>{const k=p.category+'|'+p.subcategory;if(!seen.has(k)){seen.add(k);out.push([p.category,p.subcategory])}});return out}
 function renderAll(){
- document.getElementById('announce').textContent=settings.announcement;
- document.getElementById('statProducts').textContent=products.filter(p=>p.active).length;
- document.getElementById('collections').style.display=settings.sections.collections?'':'none';
- document.getElementById('how').style.display=settings.sections.how?'':'none';
- document.getElementById('faq').style.display=settings.sections.faq?'':'none';
- const cats=categories().slice(1);
- document.getElementById('collectionGrid').innerHTML=cats.map(c=>{const p=products.find(x=>x.active&&x.category===c);const subs=subcategories(c).slice(1);return`<div class="colCard" onclick="setCat('${esc(c)}')"><img src="${p.images[0]}" alt="${esc(c)}"><span>${esc(c)}<br><small>${subs.join(' · ')}</small><br><small>${products.filter(x=>x.active&&x.category===c).length} products</small></span></div>`}).join('');
- document.getElementById('chips').innerHTML=categories().map(c=>`<button class="chip ${c===activeCat?'active':''}" onclick="setCat('${esc(c)}')">${esc(c)}</button>`).join('');
- const subEl=document.getElementById('subChips');if(subEl)subEl.innerHTML=subcategories(activeCat).map(c=>`<button class="chip sub ${c===activeSub?'active':''}" data-sub="${esc(c)}" onclick="setSub(this.dataset.sub)">${esc(c)}${c==='All'?'':' ('+products.filter(x=>x.active&&x.subcategory===c&&(activeCat==='All'||x.category===activeCat)).length+')'}</button>`).join('');
- renderProducts();updateCartCount();initReveal();route();
+ if($('announce'))$('announce').textContent=settings.announcement;
+ if($('statProducts'))$('statProducts').textContent=products.filter(p=>p.active).length;
+ ['collections','how','faq'].forEach(k=>{if($(k))$(k).style.display=settings.sections[k]?'':'none'});
+ if($('collectionGrid'))$('collectionGrid').innerHTML=categoryCardsHTML(categories().slice(1));
+ if($('subCollectionGrid')&&document.body.dataset.page==='collections')$('subCollectionGrid').innerHTML=subcategoryCardsHTML(allSubPairs());
+ if($('chips'))$('chips').innerHTML=categories().map(c=>`<button class="chip ${c===activeCat?'active':''}" data-cat="${esc(c)}" onclick="setCat(this.dataset.cat)">${esc(c)}</button>`).join('');
+ if($('subChips'))$('subChips').innerHTML=subcategories(activeCat).map(c=>`<button class="chip sub ${c===activeSub?'active':''}" data-sub="${esc(c)}" onclick="setSub(this.dataset.sub)">${esc(c)}${c==='All'?'':' ('+products.filter(x=>x.active&&x.subcategory===c&&(activeCat==='All'||x.category===activeCat)).length+')'}</button>`).join('');
+ const page=document.body.dataset.page||'home';
+ if(page==='shop')renderProducts();
+ else if(page==='home')renderFeatured();
+ else if(page==='category')setupCategoryPage();
+ else if(page==='subcategory')setupSubcategoryPage();
+ else if(page==='product')renderProductPage();
+ else if(page==='admin')renderAdmin();
+ updateCartCount();initReveal();
 }
-function setCat(c){activeCat=c;activeSub='All';renderAll();document.getElementById('shop').scrollIntoView({behavior:'smooth'})}
+function setCat(c){activeCat=c;activeSub='All';renderAll()}
 function setSub(c){activeSub=c;renderAll()}
-function renderProducts(){
- let q=(document.getElementById('search')?.value||'').toLowerCase(),sort=document.getElementById('sort')?.value||'featured';
- let list=products.filter(p=>p.active&&(activeCat==='All'||p.category===activeCat)&&(activeSub==='All'||p.subcategory===activeSub)&&(p.name+' '+p.category+' '+(p.subcategory||'')+' '+p.desc).toLowerCase().includes(q));
- if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
- document.getElementById('empty').hidden=list.length>0;
- document.getElementById('grid').innerHTML=list.map(p=>`
- <article class="card tilt" onclick="openProduct('${p.id}')">
+function cardHTML(p){return`
+ <article class="card tilt" onclick="location.href='${productUrl(p)}'">
   <div class="imgWrap"><img loading="lazy" src="${p.images[0]}" alt="${esc(p.name)}">${p.badge?`<span class="badge">${esc(p.badge)}</span>`:''}<span class="photos">${p.images.length} photos</span></div>
-  <div class="cardBody"><small>${esc(p.category)} › ${esc(p.subcategory||'')}</small><h3>${esc(p.name)}</h3>
+  <div class="cardBody"><small><a href="${catUrl(p.category)}" onclick="event.stopPropagation()">${esc(p.category)}</a> › <a href="${subUrl(p.category,p.subcategory)}" onclick="event.stopPropagation()">${esc(p.subcategory||'')}</a></small><h3>${esc(p.name)}</h3>
   <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
   <div class="delivery">+ ${rs(p.delivery??settings.delivery)} delivery charges</div>
   <button class="addBtn" onclick="event.stopPropagation();quickAdd('${p.id}')">Add to Cart</button></div>
- </article>`).join('');
- initTilt();
+ </article>`}
+function renderFeatured(){const el=$('featuredGrid');if(!el)return;const list=[];categories().slice(1).forEach(c=>list.push(...products.filter(p=>p.active&&p.category===c).slice(0,2)));el.innerHTML=list.map(cardHTML).join('');initTilt()}
+function findBySlug(list,slug){return list.find(x=>slugify(x)===slug)}
+function setupCategoryPage(){
+ const slug=new URLSearchParams(location.search).get('cat')||'';
+ const cat=findBySlug(categories().slice(1),slug);
+ if(!cat){$('pageTitle').textContent='Category Not Found';$('pageSub').innerHTML='Ye category nahi mili. <a href="collections.html"><b>All Collections dekhein</b></a>';return}
+ activeCat=cat;activeSub='All';document.title=cat+' — S&A Studio Pakistan';
+ $('pageTitle').textContent=cat;
+ $('pageSub').textContent=products.filter(p=>p.active&&p.category===cat).length+' products · market price · delivery charges separate';
+ $('breadcrumb').innerHTML=`<a href="index.html">Home</a> › <a href="collections.html">Collections</a> › <b>${esc(cat)}</b>`;
+ $('subCollectionGrid').innerHTML=subcategoryCardsHTML(subcategories(cat).slice(1).map(s=>[cat,s]));
+ renderProducts();
 }
-function openProduct(id){
- current=products.find(p=>p.id===id);selColor=current.colors?.[0]||'';selSize=current.sizes?.[0]||'';qty=1;
- const p=current;
- document.getElementById('productCard').innerHTML=`<button class="close" onclick="closeModal()">×</button>
- <div class="pGrid"><div><img class="mainImg" id="mainImg" src="${p.images[0]}" alt="${esc(p.name)}">
- <div class="thumbs">${p.images.map((im,i)=>`<img class="${i?'':'active'}" src="${im}" onclick="setImg(this,'${im}')">`).join('')}</div></div>
+function setupSubcategoryPage(){
+ const q=new URLSearchParams(location.search);
+ const cat=findBySlug(categories().slice(1),q.get('cat')||'');
+ const sub=cat?findBySlug(subcategories(cat).slice(1),q.get('sub')||''):null;
+ if(!cat||!sub){$('pageTitle').textContent='Subcategory Not Found';$('pageSub').innerHTML='Ye subcategory nahi mili. <a href="collections.html"><b>All Collections dekhein</b></a>';return}
+ activeCat=cat;activeSub=sub;document.title=sub+' — '+cat+' | S&A Studio Pakistan';
+ $('pageTitle').textContent=sub;
+ $('pageSub').textContent=products.filter(p=>p.active&&p.category===cat&&p.subcategory===sub).length+' products · market price · delivery charges separate';
+ $('breadcrumb').innerHTML=`<a href="index.html">Home</a> › <a href="collections.html">Collections</a> › <a href="${catUrl(cat)}">${esc(cat)}</a> › <b>${esc(sub)}</b>`;
+ $('otherSubs').innerHTML=subcategories(cat).slice(1).map(s=>`<a class="chip sub ${s===sub?'active':''}" href="${subUrl(cat,s)}">${esc(s)}</a>`).join('');
+ renderProducts();
+}
+function renderProductPage(){
+ const id=new URLSearchParams(location.search).get('id')||'';
+ const p=products.find(x=>x.id===id&&x.active);
+ if(!p){$('productDetail').innerHTML='<h2>Product Not Found</h2><p class="note">Ye product nahi mila. <a href="shop.html"><b>Shop par wapas jayein</b></a></p>';return}
+ current=p;selColor=p.colors?.[0]||'';selSize=p.sizes?.[0]||'';qty=1;
+ document.title=p.name+' — S&A Studio Pakistan';
+ const md=document.querySelector('meta[name=description]');if(md)md.content=p.name+' — '+rs(p.price)+' + '+rs(p.delivery??settings.delivery)+' delivery charges. '+p.desc;
+ $('breadcrumb').innerHTML=`<a href="index.html">Home</a> › <a href="${catUrl(p.category)}">${esc(p.category)}</a> › <a href="${subUrl(p.category,p.subcategory)}">${esc(p.subcategory||'')}</a> › <b>${esc(p.name)}</b>`;
+ $('productDetail').innerHTML=`<div class="pGrid"><div><img class="mainImg" id="mainImg" src="${p.images[0]}" alt="${esc(p.name)}">
+ <div class="thumbs">${p.images.map((im,i)=>`<img class="${i?'':'active'}" src="${im}" alt="${esc(p.name)} photo ${i+1}" onclick="setImg(this,'${im}')">`).join('')}</div></div>
  <div><small>${esc(p.category)} › ${esc(p.subcategory||'')}</small><h2 style="text-align:left">${esc(p.name)}</h2><p>${esc(p.desc)}</p>
  <span class="price">${rs(p.price)}</span>${p.compare?`<span class="compare">${rs(p.compare)}</span>`:''}
  <div class="delivery">Delivery charges: ${rs(p.delivery??settings.delivery)} (separate)</div>
- ${p.colors?.length?`<b>Colour</b><div class="opts">${p.colors.map(c=>`<button class="opt ${c===selColor?'active':''}" onclick="selOpt('color','${esc(c)}',this)">${esc(c)}</button>`).join('')}</div>`:''}
- ${p.sizes?.length?`<b>Size / Type</b><div class="opts">${p.sizes.map(s=>`<button class="opt ${s===selSize?'active':''}" onclick="selOpt('size','${esc(s)}',this)">${esc(s)}</button>`).join('')}</div>`:''}
+ ${p.colors?.length?`<b>Colour</b><div class="opts">${p.colors.map(c=>`<button class="opt ${c===selColor?'active':''}" data-v="${esc(c)}" onclick="selOpt('color',this.dataset.v,this)">${esc(c)}</button>`).join('')}</div>`:''}
+ ${p.sizes?.length?`<b>Size / Type</b><div class="opts">${p.sizes.map(s=>`<button class="opt ${s===selSize?'active':''}" data-v="${esc(s)}" onclick="selOpt('size',this.dataset.v,this)">${esc(s)}</button>`).join('')}</div>`:''}
  <b>Quantity</b><div class="qty"><button onclick="chgQty(-1)">−</button><b id="qtyVal">1</b><button onclick="chgQty(1)">+</button></div>
  <div class="totalBox" id="pTotal"></div>
  <button class="addBtn" onclick="addCurrent()">Add to Cart</button>
  <button class="addBtn" style="margin-top:10px;background:#22c55e;color:#fff" onclick="waOrderCurrent()">Order on WhatsApp</button>
+ <p class="note" style="text-align:left">Stock aur total dispatch se pehle WhatsApp par confirm hoga. <a href="shipping-policy.html"><b>Shipping</b></a> · <a href="returns-policy.html"><b>Returns</b></a> · <a href="faq.html"><b>FAQ</b></a></p>
  </div></div>`;
- document.getElementById('productModal').hidden=false;updatePTotal();
+ updatePTotal();
+ const rel=products.filter(x=>x.active&&x.id!==p.id&&x.category===p.category&&x.subcategory===p.subcategory);
+ $('relatedGrid').innerHTML=rel.map(cardHTML).join('');initTilt();
 }
+function contactWA(){
+ const name=$('ctName').value.trim(),phone=$('ctPhone').value.trim(),msg=$('ctMsg').value.trim();
+ if(!name||!msg)return toast('Name aur message lazmi hai');
+ window.open(waLink(`Assalam o Alaikum! Main ${name}${phone?' ('+phone+')':''}.\n${msg}`),'_blank');
+}
+function renderProducts(){
+ if(!$('grid'))return;
+ let q=(document.getElementById('search')?.value||'').toLowerCase(),sort=document.getElementById('sort')?.value||'featured';
+ let list=products.filter(p=>p.active&&(activeCat==='All'||p.category===activeCat)&&(activeSub==='All'||p.subcategory===activeSub)&&(p.name+' '+p.category+' '+(p.subcategory||'')+' '+p.desc).toLowerCase().includes(q));
+ if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='name')list.sort((a,b)=>a.name.localeCompare(b.name));
+ if($('empty'))$('empty').hidden=list.length>0;
+ $('grid').innerHTML=list.map(cardHTML).join('');
+ initTilt();
+}
+function openProduct(id){location.href='product.html?id='+encodeURIComponent(id)}
 function setImg(el,src){document.getElementById('mainImg').src=src;document.querySelectorAll('.thumbs img').forEach(i=>i.classList.remove('active'));el.classList.add('active')}
 function selOpt(type,val,el){if(type==='color')selColor=val;else selSize=val;el.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('active'));el.classList.add('active')}
 function chgQty(d){qty=Math.max(1,qty+d);document.getElementById('qtyVal').textContent=qty;updatePTotal()}
 function updatePTotal(){const p=current,d=p.delivery??settings.delivery;document.getElementById('pTotal').innerHTML=`<div><span>Product × ${qty}</span><b>${rs(p.price*qty)}</b></div><div><span>Delivery charges</span><b>${rs(d)}</b></div><div class="grand"><span>Total</span><span>${rs(p.price*qty+d)}</span></div>`}
-function closeModal(){document.getElementById('productModal').hidden=true}
+function closeModal(){const m=document.getElementById('productModal');if(m)m.hidden=true}
 function quickAdd(id){const p=products.find(x=>x.id===id);pushCart(p,p.colors?.[0]||'',p.sizes?.[0]||'',1)}
-function addCurrent(){pushCart(current,selColor,selSize,qty);closeModal()}
+function addCurrent(){pushCart(current,selColor,selSize,qty)}
 function pushCart(p,color,size,q){
  const key=[p.id,color,size].join('|'),ex=cart.find(i=>i.key===key);
  if(ex)ex.qty+=q;else cart.push({key,id:p.id,name:p.name,price:p.price,delivery:p.delivery??settings.delivery,image:p.images[0],color,size,qty:q});
@@ -136,9 +189,12 @@ function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return St
 function me(){return admins.find(a=>a.email===session)}
 function can(r){const a=me();return a&&(a.super||a.rights.includes(r))}
 function route(){
- const admin=location.hash.startsWith('#admin');
- document.getElementById('storefront').hidden=admin;document.getElementById('adminView').hidden=!admin;
- if(admin)renderAdmin();
+ const h=location.hash;
+ if(h.startsWith('#admin'))location.replace('admin.html');
+ else if(h.startsWith('#shop'))location.replace('shop.html');
+ else if(h.startsWith('#collections'))location.replace('collections.html');
+ else if(h.startsWith('#faq'))location.replace('faq.html');
+ else if(h.startsWith('#how'))location.replace('index.html#how');
 }
 window.addEventListener('hashchange',route);
 function renderAdmin(){
@@ -260,5 +316,5 @@ function resetCatalog(){if(confirm('Reset products?')){products=structuredClone(
 /* effects */
 function initTilt(){document.querySelectorAll('.tilt,#heroCard').forEach(el=>{el.onmousemove=e=>{const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`rotateY(${x*10}deg) rotateX(${-y*10}deg) translateY(-4px)`};el.onmouseleave=()=>el.style.transform=''})}
 function initReveal(){const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('visible')));document.querySelectorAll('.reveal').forEach(el=>io.observe(el))}
-document.getElementById('productModal').addEventListener('click',e=>{if(e.target.id==='productModal')closeModal()});
+route();
 renderAll();

@@ -73,3 +73,13 @@ table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px s
 [hidden]{display:none!important}
 
 .subChips{margin-top:-6px}.chip.sub{font-size:13px;padding:7px 14px;opacity:.92}
+
+/* multipage */
+.pageHero{padding:56px 5vw 10px;text-align:center;background:radial-gradient(700px 360px at 50% 0%,#3b1d6e,transparent),#0b0b2a}
+.pageHero h1{font-size:clamp(40px,7vw,76px)}
+.breadcrumb{text-align:center;color:#bdb4e8;padding:18px 5vw 0}.breadcrumb a:hover{color:#e8c476}
+nav a.active{color:#e8c476;border-bottom:2px solid #d4af37}
+.subCard{height:210px}.subCard span{font-size:20px}
+.policyText{max-width:820px;margin:auto;line-height:1.75;color:#e6e0ff}.policyText h3{color:#f3d98b;font-family:"Playfair Display",serif;font-size:24px;margin:28px 0 6px}
+.footLinks a:hover{color:#e8c476}
+@media(max-width:820px){header{flex-wrap:wrap}nav{display:flex;order:3;width:100%;overflow-x:auto;gap:18px;padding-bottom:6px;white-space:nowrap}.cartBtn{margin-left:auto}}

@@ -28,3 +28,12 @@ GitHub Pages is static: admin data (products/orders/admins) is stored in the bro
 - Jewellery: Rings & Bangles (6), Necklaces & Earrings (6)
 - Men: Kurtas (6), Shawls & Formal Wear (6)
 Delivery Rs 250 har product par alag show hota hai. Winter suits ki photos real wholesale catalog se hain; baqi categories ki photos stock/sample hain — supplier se order confirm karne se pehle stock, price aur asal product photo confirm kar lein, admin panel se photo/price kabhi bhi badla ja sakta hai.
+
+## Multiple pages (26 Dec 2026)
+Site ab single-page nahi, multiple pages hain:
+- `index.html` Home · `shop.html` Shop (search/filter/sort) · `collections.html` Collections
+- `category.html?cat=<slug>` har category ka apna page · `subcategory.html?cat=<slug>&sub=<slug>` har subcategory ka apna page (6 products)
+- `product.html?id=<id>` har product ka apna page (3+ photos gallery, colour/size/qty, delivery alag, related products)
+- `about.html` · `faq.html` · `contact.html` · `policies.html` + `privacy-policy.html`, `terms.html`, `shipping-policy.html`, `returns-policy.html`
+- `admin.html` full admin page (all rights waisay hi)
+- Purane hash links (#shop, #admin waghera) naye pages par redirect ho jate hain. `sitemap.xml` mein tamam pages + 72 product URLs hain.
