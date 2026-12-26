@@ -568,3 +568,19 @@ table{min-width:760px}
  .stats div{min-width:0}
  .slide .shade{background:linear-gradient(0deg,rgba(5,5,26,.96) 6%,rgba(7,7,34,.80) 55%,rgba(7,7,34,.36)),linear-gradient(90deg,rgba(7,7,34,.78),rgba(7,7,34,.28))}
 }
+
+/* Banners: full-image, no writing boxes */
+.slideBox{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:0!important;text-shadow:0 3px 24px rgba(0,0,0,.85)}
+.promo{position:relative;border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.promo .pImg{height:380px}
+.promo .pImg img{transition:transform .8s ease,filter .8s ease}
+.promo:hover .pImg img{transform:scale(1.1);filter:saturate(1.2) brightness(1.06)}
+.promo .pBody{position:absolute;left:0;right:0;bottom:0;padding:90px 26px 24px;background:linear-gradient(180deg,transparent,rgba(4,6,24,.94) 78%);pointer-events:none}
+.promo .pBody p,.promo .pBody b{display:none!important}
+.promo .pBody h3{font-size:30px;margin:4px 0 0;text-shadow:0 3px 18px rgba(0,0,0,.9)}
+.bigBanner{grid-template-columns:1fr!important;border-radius:32px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.bigBanner .bbText{display:none!important}
+.bigBanner .bbImg{min-height:520px}
+.bigBanner .bbImg img{transition:transform .9s ease,filter .9s ease}
+.bigBanner:hover .bbImg img{transform:scale(1.06);filter:saturate(1.18) brightness(1.05)}
+@media(max-width:640px){.promo .pImg{height:300px}.promo .pBody h3{font-size:25px}.bigBanner .bbImg{min-height:360px}}
